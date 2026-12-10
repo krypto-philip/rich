@@ -907,7 +907,7 @@ body.film{background:#000}
 .rv-load.off{opacity:0;pointer-events:none}
 #reveal.film .rv-chrome,#reveal.film .rv-load,#reveal.film .rv-end{display:none!important}
 
-/* ---------- Flugszene mit echtem Clip (assets/hamburg-flug.mp4) ---------- */
+/* ---------- Flugszene mit echtem Clip (assets/hamburg-flug.mp4?v=e3ef889e84) ---------- */
 #rvS3.clip{background:#03040a;clip-path:none}
 #rvS3.clip .s3-drawn,#rvS3:not(.clip) .s3-flight{display:none}
 .s3-flight{position:absolute;inset:0}
@@ -1002,6 +1002,8 @@ body.film{background:#000}
 .tx.fb::after{display:none}
 .tx-ln b em{font-style:normal;-webkit-text-fill-color:#fffdf4;color:#fffdf4;text-shadow:0 0 calc(var(--u)*1.4) rgba(255,214,130,.85),0 0 calc(var(--u)*.3) rgba(255,240,200,.9)}
 .tx-a{gap:calc(var(--u)*2.2);margin-top:calc(var(--u)*.6)}
+.rv-sound{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:auto;font-family:var(--fd);font-weight:800;font-size:15px;color:#140b00;background:linear-gradient(135deg,#ffcf7a,#ff9a1a);border:0;border-radius:999px;padding:.8em 1.4em;cursor:pointer;box-shadow:0 10px 36px rgba(255,140,20,.5);animation:rvGoPulse 1.4s ease-out infinite}
+.rv-sound[hidden]{display:none}
 
 </style>
 </head>
@@ -2860,12 +2862,12 @@ const Reveal = (() => {
      CUE kommt aus data/reveal-cues.json (tools/cues.py: Schnittplan/EDL des Clips + erkannte Beats), build.py bettet es hier ein.
      Alle Zeiten = Songsekunden = Reveal-Sekunden. Clip-Zeit = Reveal-Zeit − CUE.clip0. Nichts hier von Hand ändern – EDL ändern, neu bauen. */
   const CUE = {"provisional":false,"fps":30,"dur":121.2333,"beat":0.4795,"hit0":1.9065,"hit1":3.8105,"hit2":5.7145,"boom":7.6186,"clip0":9.5333,"clipDur":111.7,"title":[17.26,19.2],"texts":[{"key":"teaser","start":32.5,"end":36.8,"name":"teaser"},{"key":"sq1","start":44.4667,"end":47.6667,"name":"sidequest1_uebernachtung"},{"key":"sq2","start":55.3333,"end":59.2,"name":"sidequest2_padel"},{"key":"sq3","start":67.4667,"end":71.7667,"name":"sidequest3_essen"},{"key":"haupt","start":74.7667,"end":79.1,"name":"hauptquest"}],"clips":[{"start":9.5333,"end":17.2,"name":"intro_space"},{"start":17.2,"end":21.0,"name":"S1_binnenalster_rathaus"},{"start":21.0,"end":24.8333,"name":"S2_elbphilharmonie"},{"start":24.8333,"end":28.6667,"name":"S3_landungsbruecken"},{"start":28.6667,"end":32.5,"name":"S4_michel"},{"start":36.8,"end":40.1333,"name":"A1_speicherstadt"},{"start":40.1333,"end":44.4667,"name":"A2_hafen_koehlbrandbruecke"},{"start":47.6667,"end":51.5,"name":"B1_jungfernstieg"},{"start":51.5,"end":55.3333,"name":"B2_oevelgoenne"},{"start":59.2,"end":63.1333,"name":"C1_planten_un_blomen"},{"start":63.1333,"end":67.4667,"name":"C2_lombardsbruecke"},{"start":71.7667,"end":74.7667,"name":"S5_aussenalster"},{"start":79.1,"end":82.4333,"name":"P1_alsterufer"},{"start":82.4333,"end":85.6667,"name":"P2_harvestehude"},{"start":85.6667,"end":88.0667,"name":"P3_baumkronen"},{"start":88.0667,"end":89.3333,"name":"P4_anflug_kurz"},{"start":89.3333,"end":92.3333,"name":"P5_anflug_final"},{"start":92.3333,"end":97.6333,"name":"S6_stadion_orbit"},{"start":97.6333,"end":101.4667,"name":"S7_tilt_up"},{"start":101.4667,"end":126.8,"name":"S7_sky_hold"}],"kick":92.3333,"tilt":97.6333,"sky":101.4667,"night0":100.2667,"fwA":102.8668,"fwB":110.5294,"fade0":117.2168,"black":120.2168,"beats":[1.9065,2.3709,2.8585,3.3229,3.8105,4.2749,4.7625,5.2269,5.7145,6.1789,6.6666,7.131,7.6186,8.1062,8.5938,9.0814,9.5458,10.0102,10.4746,10.9623,11.4499,11.9143,12.3787,12.8663,13.3539,13.8183,14.3292,14.84,15.3044,15.7688,16.2564,16.7208,17.1852,17.6496,18.114,18.6248,19.0892,19.6001,20.0877,20.5753,21.0165,21.5041,21.9685,22.4561,22.9438,23.4314,23.8958,24.3834,24.8478,25.3354,25.7998,26.2874,26.775,27.2394,27.7271,28.2147,28.6791,29.1435,29.6311,30.1187,30.6063,31.0475,31.5584,32.046,32.5104,32.9748,33.4624,33.95,34.4376,34.902,35.3664,35.8308,36.3184,36.8061,37.2705,37.7581,38.2457,38.7101,39.1977,39.6853,40.1497,40.6141,41.1018,41.5894,42.1002,42.5646,43.029,43.5166,43.981,44.4687,44.9331,45.4207,45.8851,46.3727,46.8139,47.2086,47.673,48.1606,48.6482,49.1126,49.577,50.0414,50.5523,51.0399,51.5043,51.9919,52.4795,52.9439,53.4316,53.9192,54.3836,54.8712,55.3356,55.8,56.2876,56.7752,57.2396,57.7272,58.1916,58.6793,59.1901,59.7706,60.235,60.6994,61.187,61.7211,62.2087,62.6963,63.1375,63.6251,64.0895,64.5771,65.088,65.5524,66.0168,66.4812,66.9688,67.4564,67.944,68.4316,68.896,69.3604,69.8481,70.3589,70.8233,71.2877,71.7753,72.2629,72.7273,73.215,73.7026,74.2599,74.7707,75.2351,75.7692,76.2336,76.698,77.1856,77.65,78.1608,78.6484,79.1128,79.6004,80.0416,80.506,80.9704,81.4813,81.9457,82.4333,82.8977,83.3389,83.7568,84.2212,84.7088,85.1732,85.6609,86.1253,86.5897,87.054,87.5649,88.0525,88.5169,89.0045,89.4689,89.9565,90.4442,90.9318,91.4194,91.8838,92.3482,92.8126,93.3002,93.7878,94.2755,94.7399,95.2275,95.7151,96.1331,96.6207,97.1083,97.6191,98.1067,98.5479,99.0355,99.5232,99.9876,100.4752,100.9396,101.4504,101.9148,102.3792,102.8668,103.3545,103.8189,104.2833,104.7941,105.2817,105.7461,106.2337,106.7214,107.1858,107.6501,108.1378,108.6486,109.113,109.5774,110.0418,110.5294,111.017,111.4814,111.9691,112.4567,112.9211,113.4087,113.8731,114.3607,114.8483,115.3127,115.7771,116.2648,116.7524,117.2168,117.7044,118.192,118.6796,119.144,119.6316,120.1193,120.6069,121.0713,121.5357,122.0233]};
-  const MUSIC = { src: 'assets/reveal-musik.mp3' };
+  const MUSIC = { src: 'assets/reveal-musik.mp3?v=efb642c6d9' };
   /* ---------- FLUG-CLIP (echtes Material, Google Earth) ----------
-     assets/hamburg-flug.mp4: EIN durchgehender Clip (30 fps) ab CUE.clip0 bis zum Ende; während der Text-Bildschirme ist er schwarz.
+     assets/hamburg-flug.mp4?v=e3ef889e84: EIN durchgehender Clip (30 fps) ab CUE.clip0 bis zum Ende; während der Text-Bildschirme ist er schwarz.
      Fehlt die Datei, läuft in denselben Zeitfenstern eine gezeichnete Ersatz-Variante. ?clip=0 erzwingt sie, ?clip=<url> testet eine andere Datei. */
   const FLIGHT = {
-    src: 'assets/hamburg-flug.mp4', fps: CUE.fps || 30,
+    src: 'assets/hamburg-flug.mp4?v=e3ef889e84', fps: CUE.fps || 30,
     attribution: '© Google Earth', // im Clip eingebrannt; dieses Overlay erscheint nur im Hochformat, wo der Bildrand beschnitten ist
     title: 'Mai 2027',             // einziger Titel über dem Clip (CUE.title) – die Stadt soll man am Bild erraten
     // Hochformat (Handy): der Clip ist seitlich beschnitten. focusX (0..1) = gezeigter horizontaler Bildteil ab Reveal-Sekunde t.
@@ -2930,7 +2932,7 @@ const Reveal = (() => {
   const G = { lon: -28, lat: 22, k: .92, path: 0, pin: 0, hl: 0, zrh: 0, ring: 0 };
   let root, tl, built = false, geo = null, geoTried = false, proj, W = 0, H = 0, U = 10, DPR = 1, portrait = false, film = false, isOpen = false, readyP = null, ready = false, origin = null, onClose = null;
   // Wiedergabe: cur = aktuelle Reveal-Zeit; läuft die Musik, folgt cur der Songzeit (audio.currentTime), sonst der Uhr.
-  let audio = null, audioOK = false, audioPending = 0, running = false, cur = 0, lastNow = 0, rafId = 0, stall = 0;
+  let audio = null, audioOK = false, audioPending = 0, running = false, cur = 0, lastNow = 0, rafId = 0, stall = 0, lastAT = -1;
   const el = {}; const ctx = {};
   const q = (s) => root.querySelector(s), qa = (s) => [...root.querySelectorAll(s)];
   const ava = (k, cls = '') => { const a = AVATARS[k]; return `<span class="rv-ava ${cls}" data-avatar="${k}" title="${a.name}">${a.photo ? `<img src="${a.photo}" alt="${a.name}">` : a.initial}</span>`; };
@@ -2968,7 +2970,7 @@ const Reveal = (() => {
       <canvas id="rvFx"></canvas><div class="rv-wipe"><i></i><i></i><i></i></div><div class="rv-flash"></div><div class="rv-tex"></div><div class="rv-grain"></div>
       <div class="rv-black"></div>
     </div>
-    <div class="rv-chrome"><button class="rv-skip" type="button" id="rvSkip" aria-label="Schließen">Schließen ✕</button><div class="rv-prog"><i></i></div></div>
+    <div class="rv-chrome"><button class="rv-sound" type="button" id="rvSound" hidden>🔊 Ton an</button><button class="rv-skip" type="button" id="rvSkip" aria-label="Schließen">Schließen ✕</button><div class="rv-prog"><i></i></div></div>
     <div class="rv-load"><svg viewBox="0 0 64 64"><use href="#philcoin"/></svg><span>Markt öffnet …</span></div>`;
     document.body.appendChild(root);
     el.stage = q('.rv-stage'); el.scenes = [1, 3].map(i => q('#rvS' + i)); el.paper = q('.s1-paper'); el.price = q('#rvPrice'); el.chg = q('#rvChg');
@@ -2979,7 +2981,7 @@ const Reveal = (() => {
     const g = document.createElement('canvas'); g.width = g.height = 160; const gc = g.getContext('2d'), id = gc.createImageData(160, 160);
     for (let i = 0; i < 25600; i++) { const v = 120 + hash(i * 3 + 7) * 135; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
     gc.putImageData(id, 0, 0); q('.rv-grain').style.backgroundImage = `url(${g.toDataURL()})`;
-    q('#rvSkip').onclick = () => close();
+    q('#rvSkip').onclick = () => close(); el.sound = q('#rvSound'); el.sound.onclick = soundOn;
     addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape' && !film) close(); });
     addEventListener('resize', () => { if (isOpen) { size(); render(); } });
     root.addEventListener('pointermove', idle); root.addEventListener('pointerdown', idle);
@@ -3075,17 +3077,24 @@ const Reveal = (() => {
   }
 
   /* ------------------------------ Flug-Clip ------------------------------ */
-  // Prüft, ob der Clip existiert (Metadaten laden). Ergebnis: <video> oder null.
+  // Lädt die Clip-Metadaten (startet schon beim Seitenaufruf in der Reveal-Phase). Ergebnis: <video> oder null.
+  // Schlägt das Laden fehl (z. B. alte Bruchstücke derselben Datei im Browser-Cache), wird EINMAL mit frischer Adresse (&r=Zeitstempel) neu versucht;
+  // erst danach läuft die Ersatz-Variante. Jeder Versuch darf bis zu 10 s dauern (langsame Verbindung).
+  const fresh = (u) => u + (u.includes('?') ? '&' : '?') + 'r=' + Date.now();
   function probeClip() {
-    const qs = QS.get('clip'); if (qs === '0') return Promise.resolve(null);
-    return new Promise((res) => {
+    const qs = QS.get('clip'); if (qs === '0') return Promise.resolve(null); const base = qs || FLIGHT.src;
+    const attempt = (src, n) => new Promise((res) => {
       const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.disablePictureInPicture = true;
-      let done = false; const fin = (ok) => { if (done) return; done = true; clearTimeout(to); if (ok) { clip = v; clipDur = Math.round(v.duration * FLIGHT.fps) / FLIGHT.fps; if (v.videoWidth) root.style.setProperty('--clipAR', v.videoWidth + '/' + v.videoHeight);
-        if (clipDur < T.black - T.clip0 - .1) console.warn(`Flug-Clip ist ${clipDur.toFixed(2)} s lang, der Schnitt braucht ${(T.black - T.clip0).toFixed(2)} s (letztes Bild wird gehalten).`); } res(clip); };
-      const to = setTimeout(() => fin(false), 6000);
+      let done = false; const fin = (ok, why) => { if (done) return; done = true; clearTimeout(to); if (ok) return res(v); console.warn(`Reveal: Flug-Clip lädt nicht (Versuch ${n}: ${why}) – ${n < 2 ? 'neuer Versuch mit frischer Adresse' : 'gezeichnete Ersatz-Variante'}.`); try { v.removeAttribute('src'); v.load(); } catch (e) { } res(null); };
+      const to = setTimeout(() => fin(false, 'keine Antwort nach 10 s'), 10000);
       v.addEventListener('waiting', () => { CS.waits++; });
-      v.addEventListener('loadedmetadata', () => fin(isFinite(v.duration) && v.duration > 1)); v.addEventListener('error', () => fin(false));
-      v.src = qs || FLIGHT.src; v.load();
+      v.addEventListener('loadedmetadata', () => fin(isFinite(v.duration) && v.duration > 1, 'ungültige Länge')); v.addEventListener('error', () => fin(false, 'Fehler ' + (v.error ? v.error.code + ' ' + (v.error.message || '') : '?')));
+      v.src = src; v.load();
+    });
+    return attempt(base, 1).then(v => v || attempt(fresh(base), 2)).then(v => {
+      if (!v) return null; clip = v; clipDur = Math.round(v.duration * FLIGHT.fps) / FLIGHT.fps; if (v.videoWidth) root.style.setProperty('--clipAR', v.videoWidth + '/' + v.videoHeight);
+      if (clipDur < T.black - T.clip0 - .1) console.warn(`Flug-Clip ist ${clipDur.toFixed(2)} s lang, der Schnitt braucht ${(T.black - T.clip0).toFixed(2)} s (letztes Bild wird gehalten).`);
+      return clip;
     });
   }
   const clipEnd = () => Math.min(clipDur, DUR - T.clip0);
@@ -3345,16 +3354,19 @@ const Reveal = (() => {
   }
 
   /* ------------------------------ Steuerung ------------------------------ */
-  // Musik laden (nicht im Film-Modus; ?ton=0 schaltet sie ab). Blockiert das Laden nie lange: iOS lädt Audio oft erst nach dem Antippen.
+  // Musik laden (nicht im Film-Modus; ?ton=0 schaltet sie ab) – unabhängig vom Clip. Blockiert das Laden nie lange: iOS lädt Audio oft erst nach dem Antippen.
+  // Bei einem Ladefehler EIN neuer Versuch mit frischer Adresse; hilft das nicht, läuft das Reveal stumm nach der Uhr.
+  function makeAudio(src, n, done) {
+    const a = new Audio(); a.preload = 'auto'; audio = a; audioOK = true;
+    a.addEventListener('canplaythrough', done); a.addEventListener('loadedmetadata', done);
+    a.addEventListener('error', () => { if (audio !== a) return; const why = a.error ? a.error.code + ' ' + (a.error.message || '') : '?';
+      if (n < 2) { console.warn(`Reveal: Musik lädt nicht (Fehler ${why}) – neuer Versuch mit frischer Adresse.`); makeAudio(fresh(QS.get('musik') || MUSIC.src), 2, done); }
+      else { console.warn(`Reveal: Musik lädt nicht (Fehler ${why}) – Reveal läuft stumm.`); audioOK = false; done(); } });
+    a.src = src; a.load();
+  }
   function loadAudio() {
     if (film || QS.get('ton') === '0' || audio) return Promise.resolve();
-    return new Promise((res) => {
-      const a = new Audio(); a.preload = 'auto'; audio = a; audioOK = true;
-      let done = false; const fin = () => { if (done) return; done = true; clearTimeout(to); res(); }, to = setTimeout(fin, 2500);
-      a.addEventListener('canplaythrough', fin); a.addEventListener('loadedmetadata', fin);
-      a.addEventListener('error', () => { audioOK = false; fin(); });
-      a.src = QS.get('musik') || MUSIC.src; a.load();
-    });
+    return new Promise((res) => { let d = false; const fin = () => { if (d) return; d = true; clearTimeout(to); res(); }, to = setTimeout(fin, 2500); makeAudio(QS.get('musik') || MUSIC.src, 1, fin); });
   }
   // Lädt alles vor (Clip-Metadaten, Musik, Schriften) und baut die Timeline. Wird in der Reveal-Phase schon beim Seitenaufruf gestartet.
   function preload() {
@@ -3367,21 +3379,34 @@ const Reveal = (() => {
   // Startet Musik + Timeline gemeinsam ab from (Standard 0). Für Ton muss das aus einem Klick/Tap heraus passieren (Autoplay-Sperre).
   function start(from = 0) {
     if (!tl || film) return; stopRun(); setTime(from); stall = 0; audioPending = 0;
+    if (audio && (audio.error || !audioOK) && QS.get('ton') !== '0') makeAudio(fresh(QS.get('musik') || MUSIC.src), 2, () => { }); // Musik war kaputt: im Klick frisch holen – sie soll immer spielen
     if (audio && audioOK) {
-      try { audio.currentTime = cur; } catch (e) { }
-      audioPending = performance.now();
-      const p = audio.play(); if (p && p.then) p.then(() => { audioPending = 0; }, () => { audioPending = 0; audioOK = false; }); else audioPending = 0;
+      audio.muted = false; try { audio.currentTime = cur; } catch (e) { }
+      audioPending = performance.now(); if (el.sound) el.sound.hidden = true;
+      const p = audio.play(); if (p && p.then) p.then(() => { audioPending = 0; }, (err) => { audioPending = 0; audioOK = false; console.warn('Reveal: Musik startet nicht (' + (err && err.name) + ') – Knopf "Ton an" wird gezeigt.'); if (el.sound) el.sound.hidden = false; }); else audioPending = 0;
     }
     if (clip && cur < T.clip0) { const p = clip.play(); if (p && p.then) p.then(() => { if (cur < T.clip0) clip.pause(); }, () => { }); } // Video im selben Tap "entsperren" (iOS-Stromsparmodus)
     running = true; lastNow = performance.now(); rafId = requestAnimationFrame(tick);
   }
+  // Safari/iOS: Medien dürfen nur starten, wenn play() synchron im Klick aufgerufen wurde. Wird das Reveal geöffnet, bevor alles geladen ist,
+  // werden Musik (stumm geschaltet) und Video hier sofort kurz gestartet und wieder angehalten – danach darf start() sie normal abspielen.
+  function unlock() {
+    if (audio && audioOK && audio.paused) { audio.muted = true; const p = audio.play(); if (p && p.then) p.then(() => { if (!running) { audio.pause(); try { audio.currentTime = 0; } catch (e) { } } audio.muted = false; }, () => { audio.muted = false; }); }
+    if (clip && clip.paused) { const p = clip.play(); if (p && p.then) p.then(() => { if (!running || cur < T.clip0) clip.pause(); }, () => { }); }
+  }
+  // Knopf "🔊 Ton an": erscheint nur, wenn der Browser den Musikstart abgelehnt hat. Der Klick darauf holt die Musik an der aktuellen Stelle dazu.
+  function soundOn() {
+    if (!audio || audio.error) makeAudio(fresh(QS.get('musik') || MUSIC.src), 2, () => { });
+    audio.muted = false; try { audio.currentTime = cur; } catch (e) { } const p = audio.play();
+    const okf = () => { audioOK = true; audioPending = 0; stall = 0; el.sound.hidden = true; }; if (p && p.then) p.then(okf, (err) => console.warn('Reveal: Musik startet auch nach Klick nicht (' + (err && err.name) + ').')); else okf();
+  }
   function tick(now) {
     if (!running || !isOpen) return; const dt = Math.min(.25, Math.max(0, (now - lastNow) / 1000)); lastNow = now; let t = cur + dt;
     if (audio && audioOK && !audio.ended) {
-      if (audioPending) { if (now - audioPending > 2000) { audioPending = 0; audioOK = false; audio.pause(); } else t = cur; }       // wartet auf den Musikstart (max. 2 s, sonst stumm weiter)
+      if (audioPending) { if (now - audioPending > 4000) { audioPending = 0; audioOK = false; audio.pause(); console.warn('Reveal: Musik startet nicht innerhalb von 4 s – Knopf "Ton an" wird gezeigt.'); if (el.sound) el.sound.hidden = false; } else t = cur; } // wartet auf den Musikstart (max. 4 s, sonst stumm weiter)
       else if (audio.paused) { /* von außen pausiert: Uhr läuft weiter */ }
-      else if (audio.readyState < 3) { stall += dt; if (stall > 3) { audioOK = false; audio.pause(); } else t = cur; }               // Musik puffert: Bild wartet (max. 3 s)
-      else { stall = 0; const e = audio.currentTime - t; t = Math.abs(e) > .2 ? audio.currentTime : t + e * Math.min(1, dt * 8); }  // Songzeit führt, kleine Abweichungen weich nachziehen
+      else if (audio.currentTime === lastAT) { stall += dt; if (stall > .5 && stall < 3.5) t = cur; }                                 // Songzeit steht (puffert): Bild wartet kurz mit, höchstens 3 s – die Musik selbst läuft weiter
+      else { stall = 0; lastAT = audio.currentTime; const e = audio.currentTime - t; t = Math.abs(e) > .2 ? audio.currentTime : t + e * Math.min(1, dt * 8); }  // Songzeit führt, kleine Abweichungen weich nachziehen
     }
     setTime(t);
     if (cur >= DUR) { close(true); return; } // Ende: Schwarz -> Overlay zu, die Seite steht wieder am Chart
@@ -3395,10 +3420,11 @@ const Reveal = (() => {
     const r = opts.from; origin = r && !REDUCED ? { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.max(0, W - r.right), b: Math.max(0, H - r.bottom) } : null;
     if (ready && !film) { audioOK = audioOK || !!(audio && !audio.error); el.load.classList.add('off'); start(0); return Promise.resolve(); } // geladen + Klick: sofort mit Ton
     el.load.classList.remove('off'); if (tl) { setTime(0); render(); }
+    if (!film) unlock(); // noch nicht fertig geladen: Ton + Video JETZT im Klick entsperren (Safari erlaubt play() nur synchron im Klick)
     return preload().then(() => { size(); el.load.classList.add('off'); setTime(0); render(); window.__revealReady = true; if (!film && isOpen) start(0); });
   }
   // ended = true: natürliches Ende. In beiden Fällen: Musik aus, Overlay zu, onClose (Seite schaltet auf "gesehen" und zeigt den Chart).
-  function close(ended) { if (!built || !isOpen) return; stopRun(); if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
+  function close(ended) { if (!built || !isOpen) return; stopRun(); if (el.sound) el.sound.hidden = true; if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
   // Mauszeiger: während des Reveals nach 2 s Ruhe ausblenden, bei Bewegung wieder da (✕ bleibt bedienbar)
   let idleT = 0; function idle() { if (!root) return; root.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (isOpen) root.classList.add('idle'); }, 2000); }
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -3410,6 +3436,7 @@ const Reveal = (() => {
     get clipDuration() { return clip ? clipDur : null; },
     get audioTime() { return audio ? audio.currentTime : null; },
     get audioPlaying() { return !!(audio && audioOK && !audio.paused && !audio.ended); },
+    get soundButton() { return !!(el.sound && !el.sound.hidden); },
     get running() { return running; },
     get clipStats() { return { seeks: CS.seeks, waits: CS.waits, rate: clip ? clip.playbackRate : null, paused: clip ? clip.paused : null, ready: clip ? clip.readyState : null }; },
     play() { if (!isOpen) return open(); if (tl) start(cur < DUR ? cur : 0); },
