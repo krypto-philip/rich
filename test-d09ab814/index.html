@@ -705,6 +705,7 @@ html.fx .fx-hs-track .shot:hover img{transform:none}
 .fx-man-n i{display:block;width:clamp(80px,16vw,220px);height:1px;background:linear-gradient(90deg,#8a6420,#ffd98a);transform-origin:0 50%;transform:scaleX(0)}
 @media (min-width:900px){.fx-man-t{max-width:none;columns:1}.fx-man-l{display:inline}.fx-man-l:nth-child(2n)::after{content:"";display:block;height:.35em}}
 html.fx .portrait{will-change:scale}
+html.fx{scroll-behavior:auto}
 
 /* ======================= REVEAL-SEQUENZ ======================= */
 body.film .site,body.film #dev,body.film #wartung{display:none!important}
@@ -1082,7 +1083,7 @@ body.film{background:#000}
 
     <div class="hero-cta">
       <a href="#coin" class="btn btn-primary">$PHIL-Chart ansehen</a>
-      <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" rel="noopener" data-rick class="btn btn-ghost">Coaching sichern</a>
+      <a href="#termin" class="btn btn-ghost">Coaching sichern</a>
     </div>
     <p class="hero-foot only-live">*laut Philip</p>
   </div>
@@ -1189,14 +1190,14 @@ body.film{background:#000}
         <p class="sub">Für alle, die erstmal gucken wollen, wie Philip reich wird.</p>
         <div class="price">4,20 € <small>/ einmalig</small></div><span class="strike">statt 4,21 €</span>
         <ul><li>1 Motivations-GIF pro Woche</li><li>Zugang zur Telegram-Gruppe (stummgeschaltet)</li><li>Philip nickt dir einmal anerkennend zu</li><li>PDF: „Kaufen, wenn's grün ist“</li></ul>
-        <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" rel="noopener" data-rick class="btn btn-ghost" data-plan="Bronze – Der Zuschauer">Bronze nehmen</a>
+        <a href="#termin" class="btn btn-ghost" data-plan="Bronze – Der Zuschauer">Bronze nehmen</a>
       </article>
       <article class="card plan silber rv" style="--d:.1s">
         <span class="tier">Silber</span><h3>Der Mitläufer</h3>
         <p class="sub">Für alle, die schon mal „HODL“ auf ein T-Shirt gedruckt haben.</p>
         <div class="price">1.337 € <small>/ Monat</small></div><span class="strike">oder 3 Raten à 1.337 €</span>
         <ul><li>Wöchentlicher Call (Philip redet, du hörst zu)</li><li>Trading-Signale per Brieftaube</li><li>Signiertes Lambo-Poster (A3)</li><li>Motivations-Zitate Pro™ (täglich, ungefragt)</li><li>Alles aus Bronze, nur lauter</li></ul>
-        <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" rel="noopener" data-rick class="btn btn-ghost" data-plan="Silber – Der Mitläufer">Silber sichern</a>
+        <a href="#termin" class="btn btn-ghost" data-plan="Silber – Der Mitläufer">Silber sichern</a>
       </article>
       <article class="card plan diamond rv" style="--d:.2s">
         <span class="ribbon">Philips Wahl</span>
@@ -1204,7 +1205,7 @@ body.film{background:#000}
         <p class="sub">Für alle, die nie verkaufen. Auch nicht, wenn sie sollten.</p>
         <div class="price grad">1 BTC <small>/ Monat</small></div><span class="strike">oder dein Erstgeborener Coin</span>
         <ul><li>Philips private Handynummer (er geht nicht ran)</li><li>Persönliches Chart-Horoskop</li><li>Mitfahrt im Lambo (sobald vorhanden)</li><li>Lebenslanger Hodl-Segen</li><li>Ein Händedruck. Fest.</li><li>Mental-Coaching bei −90 %</li></ul>
-        <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" rel="noopener" data-rick class="btn btn-primary" data-plan="Diamond Hands – Die Legende">Diamond Hands werden</a>
+        <a href="#termin" class="btn btn-primary" data-plan="Diamond Hands – Die Legende">Diamond Hands werden</a>
       </article>
     </div>
     <p class="plans-note">Alle Preise verstehen sich inkl. Mindset. Rückgabe nur bei Mondlandung.</p>
@@ -2420,7 +2421,7 @@ const FX = (() => {
   const OFF = FILM || QS.get('fx') === '0', FINE = matchMedia('(hover:hover) and (pointer:fine)').matches, root = document.documentElement;
   const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const M = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, seen: false }; // Maus (px + normiert −1..1)
-  const tasks = [], always = []; let vy = 0, lastY = 0, sy = 0; // tasks: nur kurz nach Eingaben · always: zusätzlich im Leerlauf (Lauftext)
+  const tasks = [], always = []; let vy = 0, lastY = 0, sy = 0, awake = 0; // tasks: nur kurz nach Eingaben · always: zusätzlich im Leerlauf (Lauftext)
 
   /* ---------- Preloader: 0 -> 100 mit der $PHIL-Münze ---------- */
   function preloader() {
@@ -2432,21 +2433,36 @@ const FX = (() => {
     requestAnimationFrame(step);
   }
 
-  /* ---------- Weiches Scrollen: nur das Mausrad wird geglättet, alles andere (Touch, Tastatur, Anker, Skripte) bleibt nativ ---------- */
-  function smoothScroll() {
-    if (!FINE) return; let target = scrollY, cur = scrollY, active = false, mine = -1;
-    const max = () => document.documentElement.scrollHeight - innerHeight;
-    const scrollable = (el) => { for (; el && el !== document.body; el = el.parentElement) { const s = getComputedStyle(el); if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 2) return true; } return false; };
-    addEventListener('wheel', (e) => {
+  /* ---------- Scrollen: EIN eigener Scroller für Mausrad (weich, nur Maus) und für alle Sprungmarken-Klicks (#…) ----------
+     Mit aktiver Schicht ist CSS-"scroll-behavior:smooth" abgeschaltet (html.fx): ein natives weiches Scrollen würde von jedem
+     Mausrad-Nachlauf (Trackpad/Magic Mouse) sofort abgebrochen – dann "passiert nichts". Deshalb fahren Anker-Klicks hier selbst zum Ziel.
+     Touch, Tastatur und Skripte scrollen weiter nativ. */
+  const SC = { target: 0, cur: 0, active: false, nav: false, mine: -1 };
+  const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  function scrollToY(y) { SC.cur = scrollY; SC.target = clamp(y, 0, maxY()); SC.nav = true; SC.active = true; SC.mine = scrollY; awake = performance.now() + 4000; }
+  function scrollToEl(el) { const pad = Math.min(110, innerHeight * .14); scrollToY(el ? el.getBoundingClientRect().top + scrollY - pad : 0); }
+  function scroller() {
+    const scrollable = (el) => { for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) { const s = getComputedStyle(el); if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 2) return true; } return false; };
+    if (FINE) addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.defaultPrevented || document.body.classList.contains('lock') || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollable(e.target)) return;
-      e.preventDefault(); if (!active) { target = cur = mine = scrollY; }
-      target = clamp(target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), 0, max()); active = true;
+      e.preventDefault(); if (!SC.active || SC.nav) { SC.target = SC.cur = SC.mine = scrollY; SC.nav = false; } // Rad übernimmt (auch mitten in einer Sprungfahrt)
+      SC.target = clamp(SC.target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), 0, maxY()); SC.active = true;
     }, { passive: false });
-    tasks.push((dt) => {
-      if (!active) return; if (Math.abs(scrollY - mine) > 3) { active = false; return; } // jemand anders hat gescrollt (Anker, Skript, Tastatur): abgeben
-      cur = lerp(cur, target, 1 - Math.exp(-dt * 7.5)); // zeitbasiert: gleiche Trägheit bei jeder Bildrate if (Math.abs(target - cur) < .5) { cur = target; active = false; }
-      scrollTo({ top: cur, behavior: 'instant' }); mine = scrollY;
+    // Sprungmarken: jeder Klick auf <a href="#…"> fährt zum Ziel (Kopfzeile berücksichtigt), Adresse bekommt den Anker
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null; if (!a || a.target === '_blank') return;
+      const id = decodeURIComponent(a.getAttribute('href').slice(1)), el = id ? document.getElementById(id) : null; if (id && !el) return;
+      e.preventDefault(); scrollToEl(el); try { history.pushState(null, '', id ? '#' + id : location.pathname + location.search); } catch (err) { }
     });
+    ['touchstart', 'keydown'].forEach(ev => addEventListener(ev, (e) => { if (ev === 'keydown' && !/^(Arrow|Page|Home|End| )/.test(e.key)) return; SC.active = false; }, { passive: true })); // Nutzer greift ein: Fahrt abbrechen
+    const run = (dt) => {
+      if (!SC.active) return; if (!SC.nav && Math.abs(scrollY - SC.mine) > 3) { SC.active = false; return; } // jemand anders hat gescrollt: abgeben
+      if (SC.nav && SC.target > maxY()) SC.target = maxY();
+      SC.cur = lerp(SC.cur, SC.target, 1 - Math.exp(-dt * (SC.nav ? 5.5 : 7.5))); if (Math.abs(SC.target - SC.cur) < .6) { SC.cur = SC.target; SC.active = false; }
+      scrollTo({ top: SC.cur, behavior: 'instant' }); SC.mine = scrollY;
+    };
+    tasks.push(run); always.push(run);
   }
 
   /* ---------- Cursor: Punkt + nachziehender Ring, wächst über Klickbarem, zeigt Labels ---------- */
@@ -2614,21 +2630,22 @@ const FX = (() => {
 
   function init() {
     if (OFF) return; if (REDUCED) return; // reduzierte Bewegung: nur die CSS-Unterstreichungen bleiben
-    root.classList.add('fx'); manifesto(); hscroll(); splitText(); kinetic(); parallax(); transitions(); nav(); grain(); smoothScroll(); cursor(); magnets(); cards();
+    root.classList.add('fx'); manifesto(); hscroll(); splitText(); kinetic(); parallax(); transitions(); nav(); grain(); scroller(); cursor(); magnets(); cards();
     let lt = performance.now(); lastY = sy = scrollY;
     // Sparsam: gerechnet wird nur kurz nach einer Eingabe (Scrollen, Maus, Größe) – und der Lauftext, solange er sichtbar ist.
     // Ist das Reveal oder das Menü offen (body.lock), ruht die ganze Schicht.
-    let awake = performance.now() + 2500; const wake = () => { awake = performance.now() + 900; };
+    awake = performance.now() + 2500; const wake = () => { awake = Math.max(awake, performance.now() + 900); };
     ['scroll', 'pointermove', 'wheel', 'resize', 'touchmove', 'pointerdown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
     const loop = (ts) => {
       const dt = Math.min(.05, (ts - lt) / 1000); lt = ts; sy = scrollY; vy = lerp(vy, (sy - lastY) / Math.max(dt, .001) / 60, .2); lastY = sy;
+      if (document.body.classList.contains('lock')) SC.active = false;
       if (!document.hidden && !document.body.classList.contains('lock')) { if (ts < awake) for (const f of tasks) f(dt); else for (const f of always) f(dt); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   }
   preloader();
-  return { init, get on() { return root.classList.contains('fx'); }, FINE };
+  return { init, get on() { return root.classList.contains('fx'); }, FINE, scrollToEl, get scrolling() { return SC.active; } };
 })();
 
 /* =====================================================================
