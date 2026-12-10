@@ -706,6 +706,11 @@ html.fx .fx-hs-track .shot:hover img{transform:none}
 @media (min-width:900px){.fx-man-t{max-width:none;columns:1}.fx-man-l{display:inline}.fx-man-l:nth-child(2n)::after{content:"";display:block;height:.35em}}
 html.fx .portrait{will-change:scale}
 html.fx{scroll-behavior:auto}
+/* Reveal offen: die ganze Effekt-Schicht ist unsichtbar (Cursor, Korn, Fortschritt), der normale Mauszeiger gilt */
+html.rv-open .fx-cur,html.rv-open .fx-ring,html.rv-open .fx-grain,html.rv-open .fx-prog,html.rv-open #pre{display:none!important}
+html.rv-open,html.rv-open body,html.rv-open #reveal,html.rv-open #reveal *{cursor:auto!important}
+html.rv-open #reveal button{cursor:pointer!important}
+html.rv-open #reveal.idle,html.rv-open #reveal.idle *{cursor:none!important}
 
 /* ======================= REVEAL-SEQUENZ ======================= */
 body.film .site,body.film #dev,body.film #wartung{display:none!important}
@@ -1391,8 +1396,8 @@ body.film{background:#000}
     </div>
     <div class="faq rv">
       <details><summary>Ist das Finanzberatung?</summary><p>Nein. Es ist viel mehr als das. Es ist ein Gefühl.</p></details>
-      <details><summary>Wann Lambo?</summary><p>Bald. Für das exakte Datum nutze bitte den <a href="#tools">Lambo-Rechner</a>. Er hat sich noch nie verrechnet, weil ihn noch nie jemand überprüft hat.</p></details>
-      <details><summary>Was passiert, wenn $PHIL fällt?</summary><p>Diese Frage verstehe ich nicht. Nächste Frage.</p></details>
+      <details><summary>Wann Lambo?</summary><p>Bald. Für das exakte Datum nutze bitte den <a href="#tools">Lambo-Rechner</a>. Er hat sich noch nie verrechnet!</p></details>
+      <details><summary>Was passiert, wenn $PHIL fällt?</summary><p>Dann lädt Philip herzlich zum Nachkaufen ein. Rabatt ist Rabatt.</p></details>
       <details><summary>Kann ich mein Geld zurückbekommen?</summary><p>Geld ist nur ein Konstrukt. Hodl-Segen dagegen hält ein Leben lang.</p></details>
       <details><summary>Was passiert am 16.01. um 10:00 Uhr?</summary><p>Wenn ich dir das sage, ist es kein Insiderwissen mehr. Nur so viel: Stell dir einen Wecker.</p></details>
       <details><summary>Wie schafft es Philip, immer so gut auszusehen?</summary><p>Strenge Diät: 6 Cheeseburger und Pfeffer. Täglich.</p></details>
@@ -2950,6 +2955,7 @@ const Reveal = (() => {
     q('#rvSkip').onclick = () => close();
     addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape' && !film) close(); });
     addEventListener('resize', () => { if (isOpen) { size(); render(); } });
+    root.addEventListener('pointermove', idle); root.addEventListener('pointerdown', idle);
     built = true;
   }
 
@@ -3050,19 +3056,33 @@ const Reveal = (() => {
       let done = false; const fin = (ok) => { if (done) return; done = true; clearTimeout(to); if (ok) { clip = v; clipDur = Math.round(v.duration * FLIGHT.fps) / FLIGHT.fps; if (v.videoWidth) root.style.setProperty('--clipAR', v.videoWidth + '/' + v.videoHeight);
         if (clipDur < T.black - T.clip0 - .1) console.warn(`Flug-Clip ist ${clipDur.toFixed(2)} s lang, der Schnitt braucht ${(T.black - T.clip0).toFixed(2)} s (letztes Bild wird gehalten).`); } res(clip); };
       const to = setTimeout(() => fin(false), 6000);
+      v.addEventListener('waiting', () => { CS.waits++; });
       v.addEventListener('loadedmetadata', () => fin(isFinite(v.duration) && v.duration > 1)); v.addEventListener('error', () => fin(false));
       v.src = qs || FLIGHT.src; v.load();
     });
   }
   const clipEnd = () => Math.min(clipDur, DUR - T.clip0);
   const clipWant = (t) => Math.max(0, Math.min(clipEnd() - .5 / FLIGHT.fps, t - T.clip0));
-  // Laufende Wiedergabe: Video spielt selbst (stumm), die Timeline korrigiert nur Abweichungen. Pausiert/gescrubbt: currentTime folgt der Timeline.
+  // Laufende Wiedergabe: Das Video spielt selbst (stumm) und wird NICHT durch Springen synchron gehalten (jeder Sprung kostet Dekodierzeit
+  // -> neue Abweichung -> neuer Sprung = Ruckeln). Stattdessen: vor dem Einsatz auf Bild 0 vorbereiten, exakt am Einsatz starten,
+  // kleine Abweichungen über die Abspielgeschwindigkeit (0,9–1,1) ausgleichen. Harter Sprung nur bei > 0,75 s und höchstens alle 3 s.
+  const CS = { seeks: 0, lastSeek: -9, waits: 0, prepped: false };
   function syncClip(t) {
     if (!clip) return; const inScene = t >= XF0 - .1;
-    if (!inScene) { if (!clip.paused) clip.pause(); return; }
-    const want = clipWant(t), playing = running && !film && t >= T.clip0 && want < clipEnd() - .1;
-    if (playing) { if (clip.paused) { clip.currentTime = want; const pr = clip.play(); if (pr) pr.catch(() => { }); } else if (Math.abs(clip.currentTime - want) > .12) clip.currentTime = want; }
-    else { if (!clip.paused) clip.pause(); if (!clipSeeking && Math.abs(clip.currentTime - want) > .02) clip.currentTime = want; }
+    if (film || !running) { // pausiert/gescrubbt/Film: currentTime folgt der Timeline
+      if (!clip.paused) clip.pause(); if (clip.playbackRate !== 1) clip.playbackRate = 1; CS.prepped = false;
+      if (inScene && !clipSeeking && Math.abs(clip.currentTime - clipWant(t)) > .02) clip.currentTime = clipWant(t); return;
+    }
+    if (t < T.clip0) { // Vorlauf: ab 3 s vorher steht das Video dekodiert auf Bild 0
+      if (t >= T.clip0 - 3 && !CS.prepped) { CS.prepped = true; if (!clip.paused) clip.pause(); if (clip.currentTime > .001) clip.currentTime = 0; }
+      return;
+    }
+    const want = t - T.clip0; if (want >= clipEnd() - .1) { if (!clip.paused) clip.pause(); return; }
+    if (clip.paused) { if (Math.abs(clip.currentTime - want) > .3) { clip.currentTime = want; CS.lastSeek = t; } const pr = clip.play(); if (pr) pr.catch(() => { }); return; }
+    if (clip.seeking || clip.readyState < 3) return; // lädt/sucht gerade: in Ruhe lassen
+    const d = want - clip.currentTime; // > 0: Video hängt hinterher
+    if (Math.abs(d) > .75 && t - CS.lastSeek > 3) { clip.currentTime = want + .12; CS.lastSeek = t; CS.seeks++; clip.playbackRate = 1; return; }
+    const r = Math.abs(d) < .03 ? 1 : Math.max(.9, Math.min(1.1, 1 + d * .6)); if (Math.abs(clip.playbackRate - r) > .004) clip.playbackRate = r;
   }
   // Bildgenaues Seeken fürs Filmen: currentTime auf die Bildmitte setzen und auf "seeked" warten.
   function seekClip(t) {
@@ -3344,14 +3364,16 @@ const Reveal = (() => {
   function open(opts = {}) {
     if (typeof gsap === 'undefined') { alert('Reveal konnte nicht geladen werden (GSAP fehlt). Bitte Seite neu laden.'); return; }
     film = !!opts.film; if (!built) build(); root.classList.toggle('film', film);
-    root.hidden = false; isOpen = true; document.body.classList.add('lock'); size(); stopRun();
+    root.hidden = false; isOpen = true; document.body.classList.add('lock'); document.documentElement.classList.add('rv-open'); size(); stopRun(); idle();
     const r = opts.from; origin = r && !REDUCED ? { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.max(0, W - r.right), b: Math.max(0, H - r.bottom) } : null;
     if (ready && !film) { audioOK = audioOK || !!(audio && !audio.error); el.load.classList.add('off'); start(0); return Promise.resolve(); } // geladen + Klick: sofort mit Ton
     el.load.classList.remove('off'); if (tl) { setTime(0); render(); }
     return preload().then(() => { size(); el.load.classList.add('off'); setTime(0); render(); window.__revealReady = true; if (!film && isOpen) start(0); });
   }
   // ended = true: natürliches Ende. In beiden Fällen: Musik aus, Overlay zu, onClose (Seite schaltet auf "gesehen" und zeigt den Chart).
-  function close(ended) { if (!built || !isOpen) return; stopRun(); if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); if (!film && onClose) onClose(ended === true); }
+  function close(ended) { if (!built || !isOpen) return; stopRun(); if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
+  // Mauszeiger: während des Reveals nach 2 s Ruhe ausblenden, bei Bewegung wieder da (✕ bleibt bedienbar)
+  let idleT = 0; function idle() { if (!root) return; root.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (isOpen) root.classList.add('idle'); }, 2000); }
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   window.__reveal = {
     get duration() { return DUR; },
@@ -3362,6 +3384,7 @@ const Reveal = (() => {
     get audioTime() { return audio ? audio.currentTime : null; },
     get audioPlaying() { return !!(audio && audioOK && !audio.paused && !audio.ended); },
     get running() { return running; },
+    get clipStats() { return { seeks: CS.seeks, waits: CS.waits, rate: clip ? clip.playbackRate : null, paused: clip ? clip.paused : null, ready: clip ? clip.readyState : null }; },
     play() { if (!isOpen) return open(); if (tl) start(cur < DUR ? cur : 0); },
     pause() { stopRun(); },
     // Springt zur Timeline-Sekunde s. Liefert ein Promise: erfüllt, sobald das Bild steht
