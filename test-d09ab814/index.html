@@ -601,6 +601,111 @@ img.ava{object-fit:cover;border:1.5px solid var(--o1)}
 .q-card[data-motif="king"] .q-art svg{transform:translateY(-1%) scale(.84)}
 .k-date b{white-space:normal;font-size:1.05rem}
 
+/* ======================= PREMIUM-INTERAKTIONEN (fx.js) =======================
+   Cursor, Magnet-Buttons, Tilt + Gold-Spotlight, Split-Text, Lauftext, Parallax, Scroll-Szenen, Nav, Korn, Preloader.
+   Nur transform/opacity. html.fx = Effekte aktiv, html.fx-fine = Maus/Trackpad, bei prefers-reduced-motion bleibt alles aus. */
+
+/* ---------- Preloader ---------- */
+#pre{position:fixed;inset:0;z-index:3000;background:#060508;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;transition:transform .9s cubic-bezier(.76,0,.24,1),opacity .5s .5s}
+#pre.done{transform:translateY(-100%);opacity:0}
+#pre svg{width:78px;height:78px;filter:drop-shadow(0 0 30px rgba(255,160,40,.55));animation:wspin 1.6s ease-in-out infinite}
+#pre .pre-n{font-family:var(--fd);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:1;letter-spacing:-.04em;background:linear-gradient(100deg,#8a6420,#e9c77b 30%,#fff3cf 50%,#e9c77b 70%,#8a6420);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#pre .pre-l{width:min(260px,60vw);height:1px;background:rgba(233,199,123,.2);overflow:hidden}
+#pre .pre-l i{display:block;height:100%;background:linear-gradient(90deg,#8a6420,#ffd98a);transform-origin:0 50%;transform:scaleX(0)}
+#pre .pre-t{font-family:var(--fm);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#a8946a}
+body.film #pre{display:none}
+
+/* ---------- Filmkorn ---------- */
+.fx-grain{position:fixed;inset:-60px;z-index:90;pointer-events:none;opacity:.035;will-change:transform;background-size:180px 180px;animation:fxGrain .9s steps(6) infinite}
+@keyframes fxGrain{0%{transform:translate(0,0)}17%{transform:translate(-22px,14px)}33%{transform:translate(18px,-26px)}50%{transform:translate(-34px,-8px)}67%{transform:translate(26px,30px)}83%{transform:translate(-10px,-30px)}100%{transform:translate(0,0)}}
+body.film .fx-grain,body.lock .fx-grain{display:none}
+
+/* ---------- Cursor (nur Maus) ---------- */
+.fx-cur,.fx-ring{position:fixed;left:0;top:0;z-index:2500;pointer-events:none;border-radius:50%;opacity:0;will-change:transform}
+.fx-cur{width:8px;height:8px;margin:-4px 0 0 -4px;background:#ffd98a;box-shadow:0 0 12px rgba(255,190,90,.9);transition:opacity .3s,width .25s,height .25s,margin .25s}
+.fx-ring{width:42px;height:42px;margin:-21px 0 0 -21px;border:1px solid rgba(233,199,123,.75);display:grid;place-items:center;transition:opacity .3s,width .35s cubic-bezier(.2,.9,.2,1),height .35s cubic-bezier(.2,.9,.2,1),margin .35s cubic-bezier(.2,.9,.2,1),background .3s,border-color .3s}
+.fx-ring span{font-family:var(--fd);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#140b00;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s;white-space:nowrap}
+html.fx-cur-on .fx-cur,html.fx-cur-on .fx-ring{opacity:1}
+.fx-ring.hov{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(255,190,90,.12);border-color:#ffd98a}
+.fx-ring.lab{width:92px;height:92px;margin:-46px 0 0 -46px;background:linear-gradient(135deg,#ffcf7a,#ff9a1a);border-color:transparent;box-shadow:0 10px 40px rgba(255,140,20,.45)}
+.fx-ring.lab span{opacity:1;transform:none}
+.fx-ring.lab+.fx-cur,html.fx-cur-lab .fx-cur{opacity:0}
+.fx-ring.down{width:34px;height:34px;margin:-17px 0 0 -17px}
+.fx-ring.txt{width:4px;height:30px;margin:-15px 0 0 -2px;border-radius:2px;background:#ffd98a;border-color:transparent}
+html.fx-fine.fx-cur-on,html.fx-fine.fx-cur-on body,html.fx-fine.fx-cur-on a,html.fx-fine.fx-cur-on button,html.fx-fine.fx-cur-on summary,html.fx-fine.fx-cur-on label,html.fx-fine.fx-cur-on .shot,html.fx-fine.fx-cur-on .chart-box{cursor:none}
+
+/* ---------- Links: animierte Unterstreichung ---------- */
+.nav-links a,footer a:not(.social-link),.faq p a{position:relative;text-decoration:none}
+.nav-links a::after,.faq p a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:linear-gradient(90deg,#e9c77b,#ff9a1a);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.nav-links a:hover::after,.faq p a:hover::after{transform:scaleX(1);transform-origin:0 50%}
+
+/* ---------- Nav: beim Runterscrollen weg, beim Hochscrollen da ---------- */
+html.fx .hdr{transition:background .3s,box-shadow .3s,transform .55s cubic-bezier(.7,0,.2,1)}
+html.fx .hdr.fx-hide:not(.menu-open){transform:translateY(-102%)}
+
+/* ---------- Split-Text: Überschriften kommen Wort für Wort aus der Maske ---------- */
+.fx-w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .04em .16em;margin:-.08em -.04em -.16em}
+.fx-w>span{display:inline-block;transform:translateY(118%) rotate(4deg);transform-origin:0 100%;transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*55ms + var(--fxd,0ms))}
+.fx-split.fx-in .fx-w>span{transform:none}
+
+/* ---------- Magnet-Buttons ---------- */
+html.fx-fine .btn,html.fx-fine .logo,html.fx-fine .social-link{will-change:translate}
+
+/* ---------- Karten: Tilt + Gold-Spotlight ---------- */
+.fx-shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;z-index:3;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,206,120,.2),rgba(255,160,40,.07) 38%,transparent 62%)}
+.fx-shine::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,222,160,.95),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.fx-hot>.fx-shine{opacity:1}
+.fx-tilt.fx-hot{transition:transform .18s ease-out,box-shadow .3s,border-color .3s!important;will-change:transform;z-index:2}
+
+/* ---------- Kinetischer Lauftext ---------- */
+.fx-kin{position:relative;overflow:hidden;padding:clamp(26px,5vw,64px) 0;border-block:1px solid rgba(233,199,123,.14);background:linear-gradient(180deg,rgba(255,150,30,.04),transparent)}
+.fx-kin-t{display:flex;width:max-content;will-change:transform}
+.fx-kin-t span{font-family:var(--fk,'Anton','Impact',sans-serif);text-transform:uppercase;font-size:clamp(64px,13vw,190px);line-height:.95;letter-spacing:.02em;white-space:nowrap;padding-right:.35em;color:transparent;-webkit-text-stroke:1px rgba(233,199,123,.6)}
+.fx-kin-t span:nth-child(2n){color:transparent;background:linear-gradient(100deg,#8a6420,#e9c77b 30%,#fff3cf 50%,#e9c77b 70%,#8a6420);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0}
+.fx-kin-t i{font-style:normal;padding-right:.35em;font-size:clamp(40px,8vw,120px);align-self:center;color:#ff9a1a}
+
+/* ---------- Scroll-Szene "Über mich": Riesenschrift hinter dem Porträt ---------- */
+#about{overflow:hidden}
+.fx-ghost{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;font-family:var(--fk,'Anton','Impact',sans-serif);text-transform:uppercase;font-size:clamp(140px,30vw,460px);line-height:.8;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(233,199,123,.13);will-change:transform}
+#about .wrap{position:relative;z-index:1}
+
+/* ---------- Scroll-Fortschritt ---------- */
+.fx-prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:120;pointer-events:none;background:linear-gradient(90deg,#8a6420,#ffd98a,#ff9a1a);transform-origin:0 50%;transform:scaleX(0)}
+body.film .fx-prog,body[data-phase="wartung"] .fx-prog,body[data-phase="wartung"] .fx-kin{display:none}
+
+@media (prefers-reduced-motion:reduce){#pre,.fx-grain{display:none}.fx-w>span{transform:none;transition:none}}
+@media (hover:none),(pointer:coarse){.fx-cur,.fx-ring{display:none}.fx-grain{opacity:.028}}
+html.fx .coin-card.fx-scrub{transition:opacity .8s cubic-bezier(.2,.7,.2,1);transform-origin:50% 100%}
+
+/* ---------- Horizontale Galerie ---------- */
+html.fx #lifestyle.fx-has-hs{padding-bottom:0}
+.fx-hs{position:relative}
+.fx-hs-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.fx-hs-big{position:absolute;left:4vw;top:50%;z-index:0;font-family:var(--fk,'Anton','Impact',sans-serif);text-transform:uppercase;font-size:clamp(150px,34vw,520px);line-height:.8;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(233,199,123,.14);pointer-events:none;will-change:transform}
+html.fx .gallery.fx-hs-track{position:relative;z-index:1;display:flex;align-items:center;gap:clamp(22px,4vw,70px);width:max-content;max-width:none;margin:0;padding:0 max(8vw,calc(50vw - 30vh));will-change:transform}
+html.fx .fx-hs-track .shot,html.fx .fx-hs-track .shot:nth-child(n){flex:none;width:min(60vh,76vw);aspect-ratio:1/1.14;transform:none;opacity:1;will-change:clip-path}
+html.fx .fx-hs-track .shot img{transition:none;will-change:transform}
+html.fx .fx-hs-track .shot:hover img{transform:none}
+.fx-hs-txt{flex:none;width:min(34vh,58vw);display:flex;flex-direction:column;gap:.5rem}
+.fx-hs-txt b{font-family:var(--fd);font-weight:800;font-size:clamp(54px,9vh,120px);line-height:.9;background:linear-gradient(100deg,#8a6420,#e9c77b 40%,#fff3cf 60%,#b88a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-hs-txt small{font-family:var(--fm);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#a8946a}
+.fx-hs-txt p{font-family:var(--fd);font-weight:800;font-size:clamp(1.15rem,3vh,1.9rem);line-height:1.15;letter-spacing:-.02em}
+.fx-hs-bar{position:absolute;left:8vw;right:8vw;bottom:clamp(22px,5vh,54px);height:1px;background:rgba(233,199,123,.18);z-index:2}
+.fx-hs-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6420,#ffd98a);transform-origin:0 50%;transform:scaleX(0)}
+/* ---------- Angepinnte Sätze ---------- */
+.fx-man{height:300vh;padding:0;background:radial-gradient(ellipse 80% 50% at 50% 50%,rgba(255,150,30,.07),transparent 70%)}
+.fx-man-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
+.fx-man .wrap{position:relative}
+.fx-man-t{font-family:var(--fd);font-weight:800;font-size:clamp(1.7rem,5.4vw,4.6rem);line-height:1.08;letter-spacing:-.035em;margin-top:1.2rem;max-width:18ch}
+.fx-man-l{display:block}
+.fx-man-w{display:inline-block;opacity:.13;will-change:opacity,transform}
+.fx-man-w.g{background:linear-gradient(100deg,#c98a2b,#ffd98a 45%,#fff3cf 60%,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-man-n{position:absolute;right:0;bottom:-3.4rem;display:flex;align-items:center;gap:.9rem;font-family:var(--fm);font-size:.8rem;color:#a8946a}
+.fx-man-n b{color:#ffd98a;font-weight:700}
+.fx-man-n i{display:block;width:clamp(80px,16vw,220px);height:1px;background:linear-gradient(90deg,#8a6420,#ffd98a);transform-origin:0 50%;transform:scaleX(0)}
+@media (min-width:900px){.fx-man-t{max-width:none;columns:1}.fx-man-l{display:inline}.fx-man-l:nth-child(2n)::after{content:"";display:block;height:.35em}}
+html.fx .portrait{will-change:scale}
+
 /* ======================= REVEAL-SEQUENZ ======================= */
 body.film .site,body.film #dev,body.film #wartung{display:none!important}
 body.film{background:#000}
@@ -1779,7 +1884,7 @@ async function boot() {
     Clock.simBase = { wartung: T_LIVE_START - 3 * 864e5, live: Date.parse('2027-01-05T12:00:00Z'), reveal: T_REVEAL_START + 20 * 60000, vorbei: T_REVEAL_END + 864e5 }[forcedPhase]; Clock.t0 = Date.now();
   }
   $$('img[data-ava]').forEach(i => { i.src = AVATAR_IMG[i.dataset.ava]; });
-  navInit(); devInit(); Ticker.init(); Chart.init(); scrollFx(); heroFx(); toolsInit(); wallInit(); bookingInit();
+  navInit(); devInit(); Ticker.init(); Chart.init(); scrollFx(); heroFx(); toolsInit(); wallInit(); bookingInit(); FX.init();
   $('#replayBtn').onclick = () => window.Reveal && Reveal.open();
   if (FILM) { document.body.classList.add('film'); phase = 'reveal'; document.body.dataset.phase = 'reveal'; Chart.refresh(); Reveal.open({ film: true }); return; }
   mainTick(); setInterval(mainTick, 250);
@@ -2290,6 +2395,229 @@ function toolsInit() {
   $$('.tb').forEach(t => io.observe(t));
 }
 Object.assign(window.KP, { lamboModel, lamboVerdict, parseAmount, QUOTES, LamboTool, QuoteTool, LifeTool, HoroTool, FomoTool, DiamondTool });
+
+/* =====================================================================
+   PREMIUM-INTERAKTIONEN – eigenständige, leichte Schicht (keine Bibliothek, kein CDN):
+   Preloader · weiches Scrollen (Mausrad) · Cursor mit Labels · Magnet-Buttons · Tilt + Gold-Spotlight ·
+   Split-Text · kinetischer Lauftext · Parallax · Scroll-Szenen (horizontale Galerie, angepinnte Sätze, Abschnitts-Übergänge) ·
+   Nav aus/ein · Filmkorn · Scroll-Fortschritt. Eigener Code, eigene Inhalte.
+   Eine einzige rAF-Schleife, nur transform/opacity/translate. Aus bei ?film=1 und prefers-reduced-motion; Maus-Effekte nur mit Maus.
+   ?fx=0 schaltet alles ab (Fehlersuche).
+   ===================================================================== */
+const FX = (() => {
+  const OFF = FILM || QS.get('fx') === '0', FINE = matchMedia('(hover:hover) and (pointer:fine)').matches, root = document.documentElement;
+  const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const M = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, seen: false }; // Maus (px + normiert −1..1)
+  const tasks = [], always = []; let vy = 0, lastY = 0, sy = 0; // tasks: nur kurz nach Eingaben · always: zusätzlich im Leerlauf (Lauftext)
+
+  /* ---------- Preloader: 0 -> 100 mit der $PHIL-Münze ---------- */
+  function preloader() {
+    if (OFF || REDUCED) return;
+    const p = document.createElement('div'); p.id = 'pre'; p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = '<svg viewBox="0 0 64 64"><use href="#philcoin"/></svg><div class="pre-n">0</div><div class="pre-l"><i></i></div><div class="pre-t">$PHIL · Markt wird geladen</div>';
+    document.body.appendChild(p); const n = p.querySelector('.pre-n'), bar = p.querySelector('.pre-l i'), t0 = performance.now(), D = 1150;
+    const step = (ts) => { const k = clamp((ts - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 3), v = Math.round(e * 100); n.textContent = v; bar.style.transform = `scaleX(${e})`; if (k < 1) requestAnimationFrame(step); else { p.classList.add('done'); root.classList.add('fx-ready'); setTimeout(() => p.remove(), 1500); } };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Weiches Scrollen: nur das Mausrad wird geglättet, alles andere (Touch, Tastatur, Anker, Skripte) bleibt nativ ---------- */
+  function smoothScroll() {
+    if (!FINE) return; let target = scrollY, cur = scrollY, active = false, mine = -1;
+    const max = () => document.documentElement.scrollHeight - innerHeight;
+    const scrollable = (el) => { for (; el && el !== document.body; el = el.parentElement) { const s = getComputedStyle(el); if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 2) return true; } return false; };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.defaultPrevented || document.body.classList.contains('lock') || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollable(e.target)) return;
+      e.preventDefault(); if (!active) { target = cur = mine = scrollY; }
+      target = clamp(target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), 0, max()); active = true;
+    }, { passive: false });
+    tasks.push((dt) => {
+      if (!active) return; if (Math.abs(scrollY - mine) > 3) { active = false; return; } // jemand anders hat gescrollt (Anker, Skript, Tastatur): abgeben
+      cur = lerp(cur, target, 1 - Math.exp(-dt * 7.5)); // zeitbasiert: gleiche Trägheit bei jeder Bildrate if (Math.abs(target - cur) < .5) { cur = target; active = false; }
+      scrollTo({ top: cur, behavior: 'instant' }); mine = scrollY;
+    });
+  }
+
+  /* ---------- Cursor: Punkt + nachziehender Ring, wächst über Klickbarem, zeigt Labels ---------- */
+  const LABELS = [['#rvGo, #replayBtn', 'Ansehen'], ['.plan .btn, .nav-cta, a[href="#termin"], #bookForm button[type=submit]', 'Buchen'], ['.shot', 'Ansehen'], ['.faq summary', 'Öffnen'], ['#chartBox', 'Chart'], ['.social-link', 'Folgen'], ['a[href="#coin"].btn', '$PHIL']];
+  function cursor() {
+    if (!FINE) return; root.classList.add('fx-fine');
+    const dot = document.createElement('div'), ring = document.createElement('div'); dot.className = 'fx-cur'; ring.className = 'fx-ring'; ring.innerHTML = '<span></span>'; document.body.append(ring, dot);
+    const lab = ring.firstChild; let rx = M.x, ry = M.y;
+    const pick = (el) => {
+      if (!el || !el.closest) return [0, '']; if (el.closest('#reveal')) return [el.closest('button') ? 1 : 0, ''];
+      if (el.closest('input, textarea, select')) return [3, ''];
+      for (const [sel, txt] of LABELS) { const m = el.closest(sel); if (m && !(sel === '#chartBox' && el.closest('#rvGo'))) return [2, m.dataset.cur || txt]; }
+      return [el.closest('a, button, summary, label, [role=button], .lf-item, .tabs button') ? 1 : 0, ''];
+    };
+    const set = (el) => { const [k, txt] = pick(el); ring.classList.toggle('hov', k === 1); ring.classList.toggle('lab', k === 2); ring.classList.toggle('txt', k === 3); root.classList.toggle('fx-cur-lab', k >= 2); if (k === 2 && lab.textContent !== txt) lab.textContent = txt; };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return; M.x = e.clientX; M.y = e.clientY; M.nx = e.clientX / innerWidth * 2 - 1; M.ny = e.clientY / innerHeight * 2 - 1;
+      if (!M.seen) { M.seen = true; rx = M.x; ry = M.y; root.classList.add('fx-cur-on'); }
+      set(e.target);
+    }, { passive: true });
+    let dirty = false; addEventListener('scroll', () => { dirty = true; }, { passive: true }); // Seite scrollt unter der ruhenden Maus weg: Ziel neu bestimmen
+    tasks.push(() => { if (dirty && M.seen) { dirty = false; set(document.elementFromPoint(M.x, M.y)); } });
+    addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
+    document.addEventListener('mouseleave', () => root.classList.remove('fx-cur-on')); document.addEventListener('mouseenter', () => { if (M.seen) root.classList.add('fx-cur-on'); });
+    tasks.push(() => { rx = lerp(rx, M.x, .2); ry = lerp(ry, M.y, .2); dot.style.transform = `translate(${M.x}px,${M.y}px)`; ring.style.transform = `translate(${rx.toFixed(1)}px,${ry.toFixed(1)}px)`; });
+  }
+
+  /* ---------- Magnet-Buttons: ziehen sich zur Maus (CSS-Eigenschaft translate, kollidiert nicht mit transform/hover) ---------- */
+  function magnets() {
+    if (!FINE) return;
+    $$('.btn, .logo, .social-link, .burger').forEach(el => {
+      if (el.id === 'rvGo') return; let tx = 0, ty = 0, gx = 0, gy = 0, on = false;
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); gx = (e.clientX - (r.left + r.width / 2 - tx)) * .32; gy = (e.clientY - (r.top + r.height / 2 - ty)) * .42; on = true; });
+      el.addEventListener('pointerleave', () => { gx = gy = 0; });
+      tasks.push(() => { if (!on) return; tx = lerp(tx, gx, .18); ty = lerp(ty, gy, .18); if (Math.abs(tx) + Math.abs(ty) < .05 && !gx && !gy) { tx = ty = 0; on = false; el.style.translate = ''; return; } el.style.translate = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`; });
+    });
+  }
+
+  /* ---------- Karten: Gold-Spotlight folgt der Maus, Preis-/Statistik-/Bildkarten kippen leicht ---------- */
+  function cards() {
+    if (!FINE) return;
+    $$('.card, .shot, .rev').forEach(el => {
+      if (el.closest('#reveal') || getComputedStyle(el).position === 'static') return;
+      const sh = document.createElement('i'); sh.className = 'fx-shine'; sh.setAttribute('aria-hidden', 'true'); el.appendChild(sh);
+      const tilt = el.matches('.plan, .stat, .shot'); if (tilt) el.classList.add('fx-tilt');
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        el.classList.add('fx-hot'); sh.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); sh.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        if (tilt) el.style.transform = `perspective(900px) rotateX(${((.5 - py) * 9).toFixed(2)}deg) rotateY(${((px - .5) * 11).toFixed(2)}deg) translateY(-6px) scale(1.015)`;
+      });
+      el.addEventListener('pointerleave', () => { el.classList.remove('fx-hot'); if (tilt) el.style.transform = ''; });
+    });
+  }
+
+  /* ---------- Split-Text: Überschriften Wort für Wort aus der Maske ---------- */
+  function splitText() {
+    const split = (node, st) => {
+      [...node.childNodes].forEach(ch => {
+        if (ch.nodeType === 3) {
+          const fr = document.createDocumentFragment(); ch.textContent.split(/(\s+)/).forEach(tok => { if (!tok) return; if (/^\s+$/.test(tok)) { fr.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span'); w.className = 'fx-w'; const i = document.createElement('span'); i.textContent = tok; i.style.setProperty('--i', st.i++); if (st.grad) i.className = 'grad'; w.appendChild(i); fr.appendChild(w); });
+          ch.replaceWith(fr);
+        } else if (ch.nodeType === 1 && ch.tagName !== 'BR') { const g = ch.classList.contains('grad'); if (g) { ch.classList.remove('grad'); ch.dataset.fxGrad = '1'; } split(ch, Object.assign(st, { grad: st.grad || g })); if (g) st.grad = false; }
+      });
+    };
+    const els = $$('.site h1, .site h2').filter(h => !h.closest('#reveal') && !h.closest('.tb'));
+    els.forEach(h => { h.classList.add('fx-split'); h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim()); split(h, { i: 0, grad: false }); });
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('fx-in'); io.unobserve(e.target); } }), { threshold: .2, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(h => { if (h.closest('.hero')) { h.style.setProperty('--fxd', '1250ms'); h.classList.add('fx-in'); } else io.observe(h); });
+  }
+
+  /* ---------- Kinetischer Lauftext: läuft immer, Scrolltempo beschleunigt und neigt ihn ---------- */
+  function kinetic() {
+    const after = $('#about'); if (!after) return;
+    const k = document.createElement('div'); k.className = 'fx-kin'; k.setAttribute('aria-hidden', 'true');
+    const words = ['To the Moon', 'Hodl', 'Diamond Hands', 'Buy the Dip', 'Wann Lambo', '$PHIL'], one = words.map(w => `<span>${w}</span><i>✦</i>`).join('');
+    k.innerHTML = `<div class="fx-kin-t">${one}${one}</div>`; after.after(k); const tr = k.firstChild; let x = 0, half = 0, vis = false, sk = 0;
+    new IntersectionObserver((e) => { vis = e[0].isIntersecting; if (vis) half = tr.scrollWidth / 2; }).observe(k); addEventListener('resize', () => { half = tr.scrollWidth / 2; });
+    const kin = (dt) => { if (!vis || !half) return; x -= (70 + Math.abs(vy) * 2.2) * dt * (vy < -2 ? -1 : 1); x = ((x % half) - half) % half; sk = lerp(sk, clamp(vy * .12, -9, 9), .1); tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0) skewX(${(-sk).toFixed(2)}deg)`; }; tasks.push(kin); always.push(kin);
+  }
+
+  /* ---------- Parallax (Hero + Porträt) und Scroll-Szenen (Chart-Karte, "Über mich") ---------- */
+  function parallax() {
+    const hero = $('#hero'), hin = $('.hero-in'), grid = $('.grid-floor'), hfx = $('#heroFx'), face = $('#aboutFace img'), port = $('.portrait'), ring = $('.portrait .ring'), chips = $$('.portrait .float-chip');
+    const about = $('#about'), coin = $('#coin .coin-card'); let px = 0, py = 0;
+    if (coin) coin.classList.add('fx-scrub');
+    let ghost = null; if (about) { ghost = document.createElement('div'); ghost.className = 'fx-ghost'; ghost.setAttribute('aria-hidden', 'true'); ghost.textContent = 'Philip · Mythos · Markt · Philip'; about.prepend(ghost); }
+    const prog = document.createElement('div'); prog.className = 'fx-prog'; document.body.appendChild(prog);
+    tasks.push(() => {
+      px = lerp(px, FINE && M.seen ? M.nx : 0, .06); py = lerp(py, FINE && M.seen ? M.ny : 0, .06); const vh = innerHeight;
+      prog.style.transform = `scaleX(${clamp(sy / Math.max(1, document.documentElement.scrollHeight - vh), 0, 1).toFixed(4)})`;
+      if (hero && sy < vh * 1.2) { // Hero: Ebenen wandern gegen die Maus, Inhalt sinkt beim Scrollen weg
+        const k = clamp(sy / vh, 0, 1);
+        if (hin) { hin.style.translate = `${(-px * 10).toFixed(1)}px ${(sy * .22 - py * 8).toFixed(1)}px`; hin.style.opacity = (1 - k * 1.15).toFixed(3); }
+        if (grid) grid.style.translate = `${(px * 26).toFixed(1)}px ${(py * 14 + sy * .1).toFixed(1)}px`;
+        if (hfx) hfx.style.translate = `${(px * 16).toFixed(1)}px ${(py * 12 - sy * .08).toFixed(1)}px`;
+      }
+      if (about) { const r = about.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { // "Über mich": Riesenschrift fährt quer, Porträt schwebt mit der Maus
+        const k = clamp((vh - r.top) / (vh + r.height), 0, 1);
+        if (ghost) ghost.style.transform = `translate3d(${(30 - k * 75).toFixed(2)}%,-50%,0)`;
+        if (face) face.style.transform = `translate(${(px * -9).toFixed(1)}px,${((k - .5) * -34 + py * -7).toFixed(1)}px) scale(1.12)`;
+        if (port && FINE) port.style.translate = `${(px * 10).toFixed(1)}px ${(py * 8).toFixed(1)}px`;
+        chips.forEach((c, i) => { c.style.translate = `${(px * (18 + i * 10)).toFixed(1)}px ${((k - .5) * -(40 + i * 26) + py * 12).toFixed(1)}px`; });
+      } }
+      if (coin && !coin.classList.contains('rv-tremble')) { const r = coin.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { // Chart-Karte richtet sich beim Hereinscrollen auf
+        const k = clamp((vh - r.top) / (vh * .75), 0, 1), e = 1 - Math.pow(1 - k, 3); coin.style.transform = k < 1 ? `perspective(1400px) rotateX(${((1 - e) * 16).toFixed(2)}deg) scale(${(.9 + .1 * e).toFixed(4)})` : '';
+      } } else if (coin && coin.style.transform) coin.style.transform = '';
+    });
+  }
+
+  /* ---------- Horizontale Galerie: Abschnitt bleibt stehen, die Bilder fahren quer (sticky + transform, auch auf dem Handy) ---------- */
+  function hscroll() {
+    const sec = $('#lifestyle'), g = sec && $('.gallery', sec); if (!g) return;
+    const wrap = document.createElement('div'), pin = document.createElement('div'), big = document.createElement('div'), bar = document.createElement('div'); wrap.className = 'fx-hs'; pin.className = 'fx-hs-pin'; big.className = 'fx-hs-big'; big.setAttribute('aria-hidden', 'true'); big.textContent = 'Lifestyle'; bar.className = 'fx-hs-bar'; bar.innerHTML = '<i></i>';
+    sec.appendChild(wrap); wrap.appendChild(pin); pin.append(big, g, bar); g.classList.add('fx-hs-track'); sec.classList.add('fx-has-hs');
+    const notes = [['01', 'Regel Nr. 1', 'Der Pool ist das Büro.'], ['02', 'Regel Nr. 2', 'Der Chart arbeitet. Du posierst.'], ['03', 'Regel Nr. 3', 'Urlaub ist, wenn der Kurs steigt.']], shots = $$('.shot', g);
+    shots.forEach((sh, i) => { const n = document.createElement('div'); n.className = 'fx-hs-txt'; n.innerHTML = `<b>${notes[i % 3][0]}</b><small>${notes[i % 3][1]}</small><p>${notes[i % 3][2]}</p>`; sh.after(n); });
+    let travel = 0; const measure = () => { travel = Math.max(0, g.scrollWidth - innerWidth); wrap.style.height = (innerHeight + travel) + 'px'; }; measure(); addEventListener('resize', measure); addEventListener('load', measure); setTimeout(measure, 1500);
+    const imgs = shots.map(s => s.querySelector('img')), fill = bar.firstChild;
+    tasks.push(() => {
+      const r = wrap.getBoundingClientRect(), vh = innerHeight; if (r.bottom < -50 || r.top > vh + 50) return;
+      const k = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), x = -k * travel; g.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; big.style.transform = `translate3d(${(-k * 22).toFixed(2)}%,-50%,0)`; fill.style.transform = `scaleX(${k.toFixed(4)})`;
+      shots.forEach((sh, i) => { const b = sh.getBoundingClientRect(), o = clamp((b.left + b.width / 2 - innerWidth / 2) / innerWidth, -1, 1), c = clamp(Math.abs(o) * 14 - 2, 0, 9); // Bild öffnet sich zur Mitte hin, das Motiv wandert im Rahmen
+        sh.style.clipPath = `inset(${c.toFixed(2)}% round 22px)`; if (imgs[i]) imgs[i].style.transform = `scale(1.28) translateX(${(o * -9).toFixed(2)}%)`; });
+    });
+  }
+
+  /* ---------- Angepinnte Erzählstelle: große Sätze füllen sich Wort für Wort mit dem Scrollen ---------- */
+  function manifesto() {
+    const before = $('#pakete'); if (!before) return;
+    const lines = [['Andere', 'diversifizieren.'], ['Ich', '*konzentriere*', 'mich.'], ['Andere', 'nehmen', 'Gewinne', 'mit.'], ['Ich', 'nehme', '*Überzeugung*', 'mit.'], ['Andere', 'fragen:', 'Wann', 'verkaufen?'], ['Ich', 'frage:', '*Wann*', '*Lambo?*']];
+    const sec = document.createElement('section'); sec.className = 'fx-man'; sec.id = 'gesetz';
+    sec.innerHTML = `<div class="fx-man-pin"><div class="wrap"><span class="eyebrow">Philips Gesetz</span><p class="fx-man-t">${lines.map(l => `<span class="fx-man-l">${l.map(w => `<span class="fx-man-w${w[0] === '*' ? ' g' : ''}">${w.replace(/\*/g, '')}</span>`).join(' ')}</span>`).join(' ')}</p><div class="fx-man-n"><b>01</b><i></i><span>03</span></div></div></div>`;
+    before.before(sec); const ws = $$('.fx-man-w', sec), num = $('.fx-man-n b', sec), bar = $('.fx-man-n i', sec); let last = -1;
+    tasks.push(() => {
+      const r = sec.getBoundingClientRect(), vh = innerHeight; if (r.bottom < 0 || r.top > vh) return;
+      const k = clamp((-r.top + vh * .25) / Math.max(1, r.height - vh * .9), 0, 1), f = k * (ws.length + 2);
+      ws.forEach((w, i) => { const a = clamp(f - i, 0, 1); w.style.opacity = (.13 + .87 * a).toFixed(3); w.style.transform = `translateY(${((1 - a) * 10).toFixed(1)}px)`; });
+      const n = Math.min(3, 1 + Math.floor(k * 3)); if (n !== last) { last = n; num.textContent = '0' + n; } bar.style.transform = `scaleX(${k.toFixed(4)})`;
+    });
+  }
+
+  /* ---------- Abschnitts-Übergänge + Bild-Reveals: Abschnitte fahren als abgerundete Bühne herein, das Porträt wächst ins Bild ---------- */
+  function transitions() {
+    const secs = $$('#coin, #tools, #termin, .final'), port = $('.portrait');
+    tasks.push(() => {
+      const vh = innerHeight;
+      secs.forEach(s => { const r = s.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) { return; } const k = clamp((vh - r.top) / (vh * .7), 0, 1); const e = 1 - Math.pow(1 - k, 3); s.style.clipPath = k < 1 ? `inset(0 ${((1 - e) * 7).toFixed(2)}% 0 ${((1 - e) * 7).toFixed(2)}% round ${((1 - e) * 56).toFixed(1)}px ${((1 - e) * 56).toFixed(1)}px 0 0)` : ''; });
+      if (port) { const r = port.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) { const k = clamp((vh - r.top) / (vh * .8), 0, 1), e = 1 - Math.pow(1 - k, 3); port.style.scale = (.78 + .22 * e).toFixed(4); port.style.clipPath = k < 1 ? `circle(${(38 + 40 * e).toFixed(1)}% at 50% 50%)` : ''; } }
+    });
+  }
+
+  /* ---------- Nav: runter = weg, hoch = da ---------- */
+  function nav() {
+    const hdr = $('#hdr'); if (!hdr) return; let last = scrollY, acc = 0;
+    addEventListener('scroll', () => { const y = scrollY, d = y - last; last = y; acc = Math.sign(d) === Math.sign(acc) ? acc + d : d; if (y < 200 || acc < -40) hdr.classList.remove('fx-hide'); else if (acc > 60) hdr.classList.add('fx-hide'); }, { passive: true });
+  }
+
+  /* ---------- Filmkorn ---------- */
+  function grain() {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const g = c.getContext('2d'), d = g.createImageData(180, 180);
+    for (let i = 0; i < 180 * 180; i++) { const v = hash(i * 7 + 11) * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
+    g.putImageData(d, 0, 0); const el = document.createElement('div'); el.className = 'fx-grain'; el.setAttribute('aria-hidden', 'true'); el.style.backgroundImage = `url(${c.toDataURL()})`; document.body.appendChild(el);
+  }
+
+  function init() {
+    if (OFF) return; if (REDUCED) return; // reduzierte Bewegung: nur die CSS-Unterstreichungen bleiben
+    root.classList.add('fx'); manifesto(); hscroll(); splitText(); kinetic(); parallax(); transitions(); nav(); grain(); smoothScroll(); cursor(); magnets(); cards();
+    let lt = performance.now(); lastY = sy = scrollY;
+    // Sparsam: gerechnet wird nur kurz nach einer Eingabe (Scrollen, Maus, Größe) – und der Lauftext, solange er sichtbar ist.
+    // Ist das Reveal oder das Menü offen (body.lock), ruht die ganze Schicht.
+    let awake = performance.now() + 2500; const wake = () => { awake = performance.now() + 900; };
+    ['scroll', 'pointermove', 'wheel', 'resize', 'touchmove', 'pointerdown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+    const loop = (ts) => {
+      const dt = Math.min(.05, (ts - lt) / 1000); lt = ts; sy = scrollY; vy = lerp(vy, (sy - lastY) / Math.max(dt, .001) / 60, .2); lastY = sy;
+      if (!document.hidden && !document.body.classList.contains('lock')) { if (ts < awake) for (const f of tasks) f(dt); else for (const f of always) f(dt); }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  preloader();
+  return { init, get on() { return root.classList.contains('fx'); }, FINE };
+})();
 
 /* =====================================================================
    Reveal – Illustrationen (alles selbst gezeichnetes SVG, viewBox 800x600)
