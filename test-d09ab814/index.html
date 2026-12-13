@@ -435,8 +435,12 @@ html.rv-open #simBadge{display:none}
 .wall.all .wall-col{overflow:visible}
 .wall.all .rev-card.dup{display:none}
 .wall.all+.wall-more small{display:none}
-/* Galerie: Bild 2 nach rechts ausrichten, damit der Besuch rechts ganz im Bild ist */
-.shot.shot-right img{object-position:100% 50%}
+/* Galerie, Bild 2 (Querformat 4:3, zwei Personen an beiden Rändern): immer das GANZE Foto zeigen.
+   Standard (Raster, Handy): Foto eingepasst (contain) vor einer dunklen, unscharfen Kopie desselben Bildes.
+   Horizontale Galerie am Desktop: eigene Querformat-Karte in gleicher Höhe (siehe fx.css). */
+.shot.shot-wide::before{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover no-repeat;filter:blur(22px) brightness(.42) saturate(1.1)}
+.shot.shot-wide img{position:relative;object-fit:contain;object-position:50% 50%}
+.shot.shot-wide:hover img{transform:none}
 
 /* Kurs tickt: kurzes grünes/rotes Aufblitzen der großen Zahl */
 @keyframes tickUp{0%{color:#35e08f;text-shadow:0 0 18px rgba(53,224,143,.6)}100%{color:inherit;text-shadow:none}}
@@ -751,6 +755,12 @@ html.rv-open .fx-cur,html.rv-open .fx-ring,html.rv-open .fx-grain,html.rv-open .
 html.rv-open,html.rv-open body,html.rv-open #reveal,html.rv-open #reveal *{cursor:auto!important}
 html.rv-open #reveal button{cursor:pointer!important}
 html.rv-open #reveal.idle,html.rv-open #reveal.idle *{cursor:none!important}
+/* Bild 2 in der horizontalen Galerie (Desktop/Querformat): breite 4:3-Karte, gleiche Höhe wie die anderen, ganzes Foto ohne Beschnitt */
+@media (min-width:721px) and (orientation:landscape){
+  html.fx .fx-hs-track .shot.shot-wide{width:auto;height:min(68.4vh,86.64vw);aspect-ratio:4/3}
+  html.fx .fx-hs-track .shot.shot-wide::before{display:none}
+  html.fx .fx-hs-track .shot.shot-wide img{object-fit:cover}
+}
 
 /* ======================= REVEAL-SEQUENZ ======================= */
 body.film .site,body.film #dev,body.film #wartung{display:none!important}
@@ -1233,7 +1243,7 @@ body.film{background:#000}
     </div>
     <div class="gallery">
       <figure class="shot rv"><img src="https://i.imgur.com/p2w8swb.jpeg" alt="Lifestyle 1" loading="lazy"><span class="tag">09:41 · Bullenmarkt</span><figcaption>Arbeiten, wo andere Urlaub machen<small>Büro des Tages</small></figcaption></figure>
-      <figure class="shot shot-right rv" style="--d:.1s" data-zoom="1.04" data-shift="2"><img src="https://i.imgur.com/xN4FTeu.jpeg" alt="Philip mit Besuch" loading="lazy"><span class="tag">Networking</span><figcaption>Hoher Besuch. Auch Elon M. kann noch was von mir lernen.<small>So sieht Freiheit aus</small></figcaption></figure>
+      <figure class="shot shot-wide rv" style="--d:.1s;--bg:url(https://i.imgur.com/xN4FTeu.jpeg)" data-zoom="1" data-shift="0"><img src="https://i.imgur.com/xN4FTeu.jpeg" alt="Philip mit Besuch" loading="lazy"><span class="tag">Networking</span><figcaption>Hoher Besuch. Auch Elon M. kann noch was von mir lernen.<small>So sieht Freiheit aus</small></figcaption></figure>
       <figure class="shot rv" style="--d:.2s"><img src="https://i.imgur.com/Xx0PhXc.jpeg" alt="Lifestyle 3" loading="lazy"><span class="tag">Mindset</span><figcaption>Grenzenlos leben<small>100 % selbstbestimmt</small></figcaption></figure>
     </div>
   </div>
@@ -2722,7 +2732,7 @@ const FX = (() => {
       const k = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), x = -k * travel; g.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; big.style.transform = `translate3d(${(-k * 22).toFixed(2)}%,-50%,0)`; fill.style.transform = `scaleX(${k.toFixed(4)})`;
       shots.forEach((sh, i) => { const b = sh.getBoundingClientRect(), o = clamp((b.left + b.width / 2 - innerWidth / 2) / innerWidth, -1, 1), c = clamp(Math.abs(o) * 14 - 2, 0, 9); // Bild öffnet sich zur Mitte hin, das Motiv wandert im Rahmen
         sh.style.clipPath = `inset(${c.toFixed(2)}% round 22px)`; const z = +sh.dataset.zoom || 1.28, sf = sh.dataset.shift != null ? +sh.dataset.shift : 9; // data-zoom/data-shift: Bild weniger beschneiden (z. B. wenn am Rand jemand steht)
-        if (imgs[i]) { imgs[i].style.transformOrigin = sh.classList.contains('shot-right') ? '100% 50%' : ''; imgs[i].style.transform = `scale(${z}) translateX(${(o * -sf).toFixed(2)}%)`; } });
+        if (imgs[i]) { imgs[i].style.transform = `scale(${z}) translateX(${(o * -sf).toFixed(2)}%)`; } });
     });
   }
 
