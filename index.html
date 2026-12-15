@@ -3498,7 +3498,38 @@ const Reveal = (() => {
   }
 
   /* ------------------------------ Steuerung ------------------------------ */
-  // Musik laden (nicht im Film-Modus; ?ton=0 schaltet sie ab) – unabhängig vom Clip. Blockiert das Laden nie lange: iOS lädt Audio oft erst nach dem Antippen.
+  /* ------------------------------ Musik über Web Audio (Hauptweg) ------------------------------
+     Safari blockiert <audio>.play() gern, auch nach einem Klick. Web Audio ist dort verlässlich: Die Musik wird schon beim Scharfschalten
+     geladen und dekodiert (AudioBuffer); der AudioContext wird bei JEDEM Klick/Tap/Tastendruck auf der Seite geweckt (resume, synchron im Ereignis)
+     und im Klick auf "Mit Ton ansehen" sowieso. Abgespielt wird über eine AudioBufferSource ab der gewünschten Stelle; die Timeline folgt der
+     Uhr des AudioContext. <audio> bleibt nur als Notlösung (kein Web Audio / Dekodieren scheitert), der Knopf "Ton an" nur als allerletzte. */
+  const WA = { ctx: null, buf: null, src: null, gain: null, state: 'idle', p: null, t0: 0, playing: false, pending: 0 };
+  const waOff = () => film || QS.get('ton') === '0' || QS.get('wa') === '0';
+  function waCtx() { if (!WA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { WA.ctx = new AC(); WA.gain = WA.ctx.createGain(); WA.gain.connect(WA.ctx.destination); } catch (e) { return null; } } return WA.ctx; }
+  // Kontext wecken – muss synchron in einem Nutzer-Ereignis laufen. Spielt zusätzlich einen stummen 1-Sample-Puffer (klassisches iOS-Entsperren).
+  function waResume() {
+    if (waOff()) return null; const c = waCtx(); if (!c) return null;
+    if (c.state !== 'running') { try { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } catch (e) { } try { const b = c.createBuffer(1, 1, 22050), n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(0); } catch (e) { } }
+    return c;
+  }
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, () => { if (WA.state !== 'idle' || WA.ctx) waResume(); }, { capture: true, passive: true }));
+  function waLoad() {
+    if (waOff() || WA.p) return WA.p || Promise.resolve(); const c = waCtx(); if (!c) { WA.state = 'failed'; return WA.p = Promise.resolve(); }
+    WA.state = 'loading'; const url = QS.get('musik') || MUSIC.src;
+    const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
+    const dec = (ab) => new Promise((res, rej) => { try { const r = c.decodeAudioData(ab, res, rej); if (r && r.catch) r.catch(rej); } catch (e) { rej(e); } }); // Callback-Form (altes Safari) + Promise-Form
+    return WA.p = get(url).catch(() => get(fresh(url))).then(dec).then((b) => { WA.buf = b; WA.state = 'ready'; }, (e) => { WA.state = 'failed'; console.warn('Reveal: Web-Audio-Musik nicht verfügbar (' + (e && (e.message || e.name)) + ') – Ausweichen auf <audio>.'); if (!audio) makeAudio(url, 1, () => { }); });
+  }
+  function waStop() { WA.pending = 0; if (WA.src) { try { WA.src.onended = null; WA.src.stop(0); WA.src.disconnect(); } catch (e) { } WA.src = null; } WA.playing = false; }
+  function waPlay(offset) {
+    waStop(); const c = WA.ctx, n = c.createBufferSource(); n.buffer = WA.buf; n.connect(WA.gain); const at = c.currentTime + .04;
+    try { WA.gain.gain.cancelScheduledValues(0); WA.gain.gain.setValueAtTime(1, c.currentTime); } catch (e) { WA.gain.gain.value = 1; }
+    n.onended = () => { if (WA.src === n) { WA.src = null; WA.playing = false; } }; n.start(at, Math.max(0, Math.min(WA.buf.duration - .01, offset))); WA.src = n; WA.t0 = at - offset; WA.playing = true; if (el.sound) el.sound.hidden = true;
+  }
+  const waTime = () => WA.ctx.currentTime - WA.t0;
+  const waRunning = () => WA.playing && WA.ctx.state === 'running';
+
+  // <audio>-Notlösung: Musik laden (nicht im Film-Modus; ?ton=0 schaltet sie ab) – unabhängig vom Clip. Blockiert das Laden nie lange: iOS lädt Audio oft erst nach dem Antippen.
   // Bei einem Ladefehler EIN neuer Versuch mit frischer Adresse; hilft das nicht, läuft das Reveal stumm nach der Uhr.
   function makeAudio(src, n, done) {
     const a = new Audio(); a.preload = 'auto'; audio = a; audioOK = true;
@@ -3510,6 +3541,7 @@ const Reveal = (() => {
   }
   function loadAudio() {
     if (film || QS.get('ton') === '0' || audio) return Promise.resolve();
+    if (!waOff() && (window.AudioContext || window.webkitAudioContext)) return Promise.race([waLoad(), new Promise(r => setTimeout(r, 2500))]); // Web Audio lädt im Hintergrund weiter
     return new Promise((res) => { let d = false; const fin = () => { if (d) return; d = true; clearTimeout(to); res(); }, to = setTimeout(fin, 2500); makeAudio(QS.get('musik') || MUSIC.src, 1, fin); });
   }
   // Lädt alles vor (Clip-Metadaten, Musik, Schriften) und baut die Timeline. Wird in der Reveal-Phase schon beim Seitenaufruf gestartet.
@@ -3519,12 +3551,23 @@ const Reveal = (() => {
     return readyP;
   }
   const setTime = (t) => { cur = Math.max(0, Math.min(DUR, t)); tl.time(cur, false); };
-  function stopRun() { running = false; cancelAnimationFrame(rafId); if (audio && !audio.paused) audio.pause(); }
+  function stopRun() { running = false; cancelAnimationFrame(rafId); waStop(); if (audio && !audio.paused) audio.pause(); }
   // Startet Musik + Timeline gemeinsam ab from (Standard 0). Für Ton muss das aus einem Klick/Tap heraus passieren (Autoplay-Sperre).
-  function start(from = 0) {
+  let startTok = 0;
+  function start(from = 0, waited = false) {
     if (!tl || film) return; stopRun(); setTime(from); stall = 0; audioPending = 0;
+    const c = waResume(); // zuerst und synchron: AudioContext im Klick wecken
+    if (c && WA.state === 'loading' && !waited) { // Musik noch nicht dekodiert: kurz "lädt …", dann geht es mit Ton los (der Kontext ist durch den Klick schon wach)
+      el.load.classList.remove('off'); const tok = ++startTok; Promise.race([WA.p, new Promise(r => setTimeout(r, 8000))]).then(() => { if (tok !== startTok || !isOpen) return; el.load.classList.add('off'); start(from, true); }); return;
+    }
+    el.load.classList.add('off');
+    if (c && WA.state === 'ready') {
+      if (el.sound) el.sound.hidden = true;
+      if (c.state === 'running') waPlay(cur);
+      else { WA.pending = performance.now(); const tok = ++startTok, go = () => { if (tok === startTok && WA.pending && running && c.state === 'running') waPlay(cur); }; try { const p = c.resume(); if (p && p.then) p.then(go, () => { }); } catch (e) { } c.onstatechange = go; } // Kontext wacht gleich auf: Timeline wartet (siehe tick)
+    } else
     if (audio && (audio.error || !audioOK) && QS.get('ton') !== '0') makeAudio(fresh(QS.get('musik') || MUSIC.src), 2, () => { }); // Musik war kaputt: im Klick frisch holen – sie soll immer spielen
-    if (audio && audioOK) {
+    if (!(c && WA.state === 'ready') && audio && audioOK) {
       audio.muted = false; try { audio.currentTime = cur; } catch (e) { }
       audioPending = performance.now(); if (el.sound) el.sound.hidden = true;
       const p = audio.play(); if (p && p.then) p.then(() => { audioPending = 0; }, (err) => { audioPending = 0; audioOK = false; console.warn('Reveal: Musik startet nicht (' + (err && err.name) + ') – Knopf "Ton an" wird gezeigt.'); if (el.sound) el.sound.hidden = false; }); else audioPending = 0;
@@ -3540,12 +3583,20 @@ const Reveal = (() => {
   }
   // Knopf "🔊 Ton an": erscheint nur, wenn der Browser den Musikstart abgelehnt hat. Der Klick darauf holt die Musik an der aktuellen Stelle dazu.
   function soundOn() {
+    const c = waResume(); stall = 0;
+    if (c && WA.state === 'ready') { const go = () => { if (running && !WA.playing && c.state === 'running') waPlay(cur); }; WA.pending = 0; if (c.state === 'running') go(); else { try { const p = c.resume(); if (p && p.then) p.then(go, () => { }); } catch (e) { } c.onstatechange = go; } el.sound.hidden = true; setTimeout(() => { if (running && !waRunning() && el.sound) el.sound.hidden = false; }, 1500); return; }
     if (!audio || audio.error) makeAudio(fresh(QS.get('musik') || MUSIC.src), 2, () => { });
     audio.muted = false; try { audio.currentTime = cur; } catch (e) { } const p = audio.play();
     const okf = () => { audioOK = true; audioPending = 0; stall = 0; el.sound.hidden = true; }; if (p && p.then) p.then(okf, (err) => console.warn('Reveal: Musik startet auch nach Klick nicht (' + (err && err.name) + ').')); else okf();
   }
   function tick(now) {
     if (!running || !isOpen) return; const dt = Math.min(.25, Math.max(0, (now - lastNow) / 1000)); lastNow = now; let t = cur + dt;
+    if (WA.pending) { // AudioContext wird gerade geweckt: Bild wartet (max. 3 s), sonst stumm weiter + Knopf "Ton an"
+      if (now - WA.pending > 3000) { WA.pending = 0; console.warn('Reveal: AudioContext startet nicht – Knopf "Ton an" wird gezeigt.'); if (el.sound) el.sound.hidden = false; } else t = cur;
+    } else if (WA.playing) {
+      if (WA.ctx.state !== 'running') { stall += dt; if (stall < 3) t = cur; else if (el.sound && el.sound.hidden) { el.sound.hidden = false; } }   // Kontext unterbrochen (z. B. anderer Tab): kurz warten
+      else { stall = 0; const e = waTime() - t; t = Math.abs(e) > .2 ? waTime() : t + e * Math.min(1, dt * 8); }                                  // Uhr des AudioContext führt
+    } else
     if (audio && audioOK && !audio.ended) {
       if (audioPending) { if (now - audioPending > 4000) { audioPending = 0; audioOK = false; audio.pause(); console.warn('Reveal: Musik startet nicht innerhalb von 4 s – Knopf "Ton an" wird gezeigt.'); if (el.sound) el.sound.hidden = false; } else t = cur; } // wartet auf den Musikstart (max. 4 s, sonst stumm weiter)
       else if (audio.paused) { /* von außen pausiert: Uhr läuft weiter */ }
@@ -3564,11 +3615,11 @@ const Reveal = (() => {
     const r = opts.from; origin = r && !REDUCED ? { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.max(0, W - r.right), b: Math.max(0, H - r.bottom) } : null;
     if (ready && !film) { audioOK = audioOK || !!(audio && !audio.error); el.load.classList.add('off'); start(0); return Promise.resolve(); } // geladen + Klick: sofort mit Ton
     el.load.classList.remove('off'); if (tl) { setTime(0); render(); }
-    if (!film) unlock(); // noch nicht fertig geladen: Ton + Video JETZT im Klick entsperren (Safari erlaubt play() nur synchron im Klick)
+    if (!film) { waResume(); unlock(); } // noch nicht fertig geladen: Ton + Video JETZT im Klick entsperren (Safari erlaubt play() nur synchron im Klick)
     return preload().then(() => { size(); el.load.classList.add('off'); setTime(0); render(); window.__revealReady = true; if (!film && isOpen) start(0); });
   }
   // ended = true: natürliches Ende. In beiden Fällen: Musik aus, Overlay zu, onClose (Seite schaltet auf "gesehen" und zeigt den Chart).
-  function close(ended) { if (!built || !isOpen) return; stopRun(); if (el.sound) el.sound.hidden = true; if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
+  function close(ended) { if (!built || !isOpen) return; startTok++; stopRun(); if (el.sound) el.sound.hidden = true; if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
   // Mauszeiger: während des Reveals nach 2 s Ruhe ausblenden, bei Bewegung wieder da (✕ bleibt bedienbar)
   let idleT = 0; function idle() { if (!root) return; root.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (isOpen) root.classList.add('idle'); }, 2000); }
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -3578,8 +3629,10 @@ const Reveal = (() => {
     get hasClip() { return !!clip; },
     get clipTime() { return clip ? clip.currentTime : null; },
     get clipDuration() { return clip ? clipDur : null; },
-    get audioTime() { return audio ? audio.currentTime : null; },
-    get audioPlaying() { return !!(audio && audioOK && !audio.paused && !audio.ended); },
+    get audioTime() { return WA.playing ? waTime() : audio ? audio.currentTime : film || waOff() ? null : WA.ctx ? cur : null; },
+    get audioPlaying() { return waRunning() || !!(audio && audioOK && !audio.paused && !audio.ended); },
+    get audioMode() { return WA.playing ? 'webaudio' : audio && !audio.paused ? 'html' : 'aus'; },
+    get wa() { return { state: WA.state, ctx: WA.ctx ? WA.ctx.state : null, playing: WA.playing }; },
     get soundButton() { return !!(el.sound && !el.sound.hidden); },
     get running() { return running; },
     get clipStats() { return { seeks: CS.seeks, waits: CS.waits, rate: clip ? clip.playbackRate : null, paused: clip ? clip.paused : null, ready: clip ? clip.readyState : null }; },
