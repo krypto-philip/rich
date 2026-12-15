@@ -830,7 +830,15 @@ html.tc .fx-man{height:210vh;height:210svh}
 .tc-toast div{display:flex;gap:8px}
 .tc-toast button{flex:1;min-height:44px;border-radius:999px;border:1px solid rgba(233,199,123,.35);background:none;color:var(--txt);font-weight:800;font-size:.86rem}
 .tc-toast .tc-t-yes{background:var(--grad);color:#120b00;border-color:transparent}
-.tc-tilt-later{display:block;margin:1rem auto 0;min-height:44px;font-family:var(--fm);font-size:.72rem;letter-spacing:.06em;color:#a8946a;background:none;border:1px solid rgba(233,199,123,.25);border-radius:999px;padding:.6em 1.2em}
+.tc-toast small{display:block;margin-top:8px;font-size:.68rem;color:var(--dim);text-align:center}
+/* Schalter "Bewegungseffekte" im Menü */
+.tc-tilt-li{list-style:none}.tc-tilt-li[hidden]{display:none!important}
+.tc-tilt-tg{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:48px;background:none;border:0;border-top:1px solid var(--line);margin-top:.4rem;padding:.9rem 0 .2rem;color:var(--txt);font:inherit;font-weight:700;text-align:left}
+.tc-tilt-tg i{flex:none;width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line2);position:relative;transition:background .25s}
+.tc-tilt-tg i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#bbb;transition:transform .25s,background .25s}
+.tc-tilt-tg[aria-checked=true] i{background:linear-gradient(135deg,#ffcf7a,#ff9a1a);border-color:transparent}
+.tc-tilt-tg[aria-checked=true] i::after{transform:translateX(18px);background:#fff}
+@media (min-width:901px){.tc-tilt-tg{border-top:0;margin:0;padding:0;min-height:44px;font-size:.85rem}}
 body.lock .tc-toast,body.film .tc-toast{display:none}
 /* Reveal auf dem Handy quer: ganze Fläche bis unter die Notch und unter Safaris Leisten (große Viewport-Höhe), Bedienelemente bleiben in den sicheren Rändern */
 @media (orientation:landscape){
@@ -2971,24 +2979,30 @@ const Touch = (() => {
   function gyro() {
     if (REDUCED || typeof FX === 'undefined' || !FX.M) return; let DOE; try { DOE = window.DeviceOrientationEvent; } catch (e) { } if (!DOE) return;
     const KEY = 'kp-tilt', get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { } };
-    let b0 = null, last = 0, live = false;
-    const on = (e) => { if (e.gamma == null || e.beta == null) return; const now = performance.now(); if (now - last < 40) return; last = now; if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .02; // Grundhaltung langsam nachführen
+    let b0 = null, last = 0, live = false, sensor = false, tg = null;
+    // Schalter "✨ Bewegungseffekte" im Menü (oben rechts): an/aus, Zustand wird gemerkt. Nur sichtbar, wenn das Gerät einen Lagesensor hat.
+    const menu = $('#navLinks'); if (menu) { const li = document.createElement('li'); li.className = 'tc-tilt-li'; li.hidden = true; li.innerHTML = '<button type="button" class="tc-tilt-tg" role="switch" aria-checked="false"><span>✨ Bewegungseffekte</span><i></i></button>'; menu.appendChild(li); tg = li.firstChild; }
+    const paint = () => { root.classList.toggle('tc-tilt', live); if (tg) tg.setAttribute('aria-checked', live ? 'true' : 'false'); };
+    const showTg = () => { if (tg) tg.parentNode.hidden = false; };
+    const on = (e) => { if (e.gamma == null || e.beta == null) return; if (!sensor) { sensor = true; showTg(); } if (!live) return; const now = performance.now(); if (now - last < 40) return; last = now; if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .02; // Grundhaltung langsam nachführen
       FX.M.nx = clamp(e.gamma / 22, -1, 1); FX.M.ny = clamp((e.beta - b0) / 22, -1, 1); FX.M.seen = true; FX.wake(400); };
-    const listen = () => { if (live) return; live = true; addEventListener('deviceorientation', on, { passive: true }); root.classList.add('tc-tilt'); };
+    let bound = false; const bind = () => { if (!bound) { bound = true; addEventListener('deviceorientation', on, { passive: true }); } };
+    const enable = () => { bind(); live = true; b0 = null; paint(); };
+    const disable = () => { live = false; FX.M.nx = FX.M.ny = 0; FX.M.seen = false; FX.wake(1200); paint(); }; // Neigen aus; Scroll-Parallax bleibt
     const needAsk = (() => { try { return typeof DOE.requestPermission === 'function'; } catch (e) { return false; } })();
-    if (!needAsk) { listen(); return; } // Android & Co.: ohne Nachfrage
-    const ask = () => { let p; try { p = DOE.requestPermission(); } catch (e) { return Promise.resolve(false); } return Promise.resolve(p).then((r) => { const ok = r === 'granted'; set(ok ? 'ja' : 'nein'); if (ok) listen(); return ok; }, () => false); };
-    // Schalter im Footer (immer da, solange nicht aktiv)
-    const foot = $('footer .wrap'); let later = null; if (foot) { later = document.createElement('button'); later.type = 'button'; later.className = 'tc-tilt-later'; later.textContent = '✨ Bewegungseffekte aktivieren'; later.onclick = () => ask().then((ok) => { if (ok) later.remove(); else later.textContent = 'Bewegungseffekte: in den Safari-Einstellungen erlauben'; }); foot.appendChild(later); }
+    const ask = () => { let p; try { p = DOE.requestPermission(); } catch (e) { return Promise.resolve(false); } return Promise.resolve(p).then((r) => { const ok = r === 'granted'; if (ok) enable(); return ok; }, () => false); }; // iOS: nur aus einem Tipp heraus
+    let toast = null; const gone = () => { if (toast) { const t = toast; toast = null; t.classList.remove('on'); setTimeout(() => t.remove(), 500); } };
+    if (tg) tg.onclick = () => { gone(); if (live) { disable(); set('aus'); return; } if (needAsk) ask().then((ok) => { set(ok ? 'ja' : 'aus'); if (!ok) tg.firstChild.textContent = '✨ Bewegungseffekte (in Safari erlauben)'; }); else { enable(); set('ja'); } };
     const choice = get();
-    if (choice === 'ja') { const once = () => { removeEventListener('touchend', once); removeEventListener('click', once); ask().then((ok) => { if (ok && later) later.remove(); }); }; addEventListener('touchend', once, { passive: true }); addEventListener('click', once); return; } // schon erlaubt: beim ersten Tipp still wieder einschalten
-    if (choice) return; // "nein" / "später": nicht noch einmal fragen
-    const t = document.createElement('div'); t.className = 'tc-toast'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Bewegungseffekte');
-    t.innerHTML = '<p>✨ Für das volle Erlebnis:<br><b>Bewegungseffekte aktivieren?</b></p><div><button type="button" class="tc-t-yes">Aktivieren</button><button type="button" class="tc-t-no">Später</button></div>';
-    const gone = () => { t.classList.remove('on'); setTimeout(() => t.remove(), 500); };
-    t.querySelector('.tc-t-yes').onclick = () => { ask().then((ok) => { if (ok && later) later.remove(); }); gone(); };
+    if (!needAsk) { bind(); if (choice !== 'aus') enable(); return; } // Android & Co.: ohne Nachfrage an (außer abgeschaltet); Schalter erscheint mit dem ersten Sensorwert
+    showTg(); // iOS: Sensor vorhanden, Schalter immer im Menü
+    if (choice === 'ja') { const once = () => { removeEventListener('touchend', once); removeEventListener('click', once); if (!live && get() === 'ja') ask(); }; addEventListener('touchend', once, { passive: true }); addEventListener('click', once); return; } // schon erlaubt: beim ersten Tipp still wieder einschalten
+    if (choice) return; // "aus" / "später": nicht noch einmal fragen – der Schalter im Menü ist der Ort dafür
+    const t = toast = document.createElement('div'); t.className = 'tc-toast'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Bewegungseffekte');
+    t.innerHTML = '<p>✨ Für das volle Erlebnis:<br><b>Bewegungseffekte aktivieren?</b></p><div><button type="button" class="tc-t-yes">Aktivieren</button><button type="button" class="tc-t-no">Später</button></div><small>Jederzeit änderbar im Menü ☰</small>';
+    t.querySelector('.tc-t-yes').onclick = () => { ask().then((ok) => set(ok ? 'ja' : 'aus')); gone(); };
     t.querySelector('.tc-t-no').onclick = () => { set('später'); gone(); };
-    const show = () => { if (phase === 'wartung' || document.body.classList.contains('lock')) { setTimeout(show, 1500); return; } document.body.appendChild(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on'))); };
+    const show = () => { if (!toast) return; if (phase === 'wartung' || document.body.classList.contains('lock')) { setTimeout(show, 1500); return; } document.body.appendChild(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on'))); };
     setTimeout(show, 2200); // nach dem Preloader
   }
 
