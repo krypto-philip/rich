@@ -331,7 +331,7 @@ textarea.inp{min-height:110px;resize:vertical}
 .rev-card{padding:1.2rem 1.2rem 1.1rem;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);transition:border-color .3s,transform .3s}
 .rev-card:hover{border-color:rgba(255,194,102,.55);transform:scale(1.015)}
 .stars{color:var(--o1);letter-spacing:.12em;font-size:.9rem;margin-bottom:.5rem}
-.stars i{color:#4a443d;font-style:normal}
+.stars i{color:rgba(233,199,123,.22);font-style:normal}
 .rev-card p{font-size:.93rem;color:#e6dfd4;margin-bottom:.9rem}
 .rev-who{display:flex;align-items:center;gap:.7rem}
 .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.82rem;color:#120b00;flex:none}
@@ -469,6 +469,10 @@ html.rv-open #simBadge{display:none}
 
 /* Leichter Inhaltsschutz: Bilder/Video nicht ziehen, markieren oder per langem Druck sichern */
 img,video,canvas,.rv-ava,.ava{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+
+/* Bewertung als Mini-Dialog: Antworten in Gold */
+.rev-card p.rev-dlg{line-height:1.7}
+.rev-card .rev-a{font-weight:800;background:linear-gradient(100deg,#e9c77b,#ffd98a 50%,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ---------- Toolbox (Dashboard) ---------- */
 .tb-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem;margin-bottom:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
@@ -786,7 +790,6 @@ html.rv-open #reveal.idle,html.rv-open #reveal.idle *{cursor:none!important}
 
 /* ======================= TOUCH-SCHICHT (touch.js) – nur html.tc (grober Zeiger) ======================= */
 html.tc{-webkit-tap-highlight-color:transparent}
-html.tc body{overscroll-behavior-y:none}
 html.tc a,html.tc button,html.tc summary,html.tc label{touch-action:manipulation}
 html.tc input,html.tc select,html.tc textarea{font-size:16px} /* iOS zoomt sonst beim Antippen hinein */
 html.tc .card{-webkit-backdrop-filter:none;backdrop-filter:none} /* viele unscharfe Ebenen kosten auf dem iPhone Bildrate */
@@ -820,8 +823,20 @@ html.tc .tb-nav a{flex:none;min-height:40px;display:inline-flex;align-items:cent
 html.tc .tb-nav-h{display:none}
 /* Angepinnte Sätze: kürzer, damit es sich mit dem Finger nicht "festgefahren" anfühlt */
 html.tc .fx-man{height:210vh;height:210svh}
-/* Lagesensor-Knopf (nur iOS) */
-.tc-gyro{margin-top:1.1rem;font-family:var(--fm);font-size:.74rem;letter-spacing:.08em;color:#ffd98a;background:rgba(255,190,90,.08);border:1px solid rgba(255,190,90,.4);border-radius:999px;padding:.7em 1.2em;min-height:44px}
+/* Lagesensor: Hinweis oben rechts (nur iOS, einmal) + kleiner Schalter im Footer */
+.tc-toast{position:fixed;right:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:110;max-width:min(300px,calc(100vw - 24px));padding:14px 16px 12px;border-radius:18px;background:rgba(16,12,20,.94);border:1px solid rgba(233,199,123,.45);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,150,30,.15);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform:translateY(-16px) scale(.96);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.tc-toast.on{transform:none;opacity:1;pointer-events:auto}
+.tc-toast p{font-size:.86rem;line-height:1.35;color:var(--mut);margin:0 0 10px}.tc-toast p b{color:var(--txt);font-family:var(--fd);font-weight:800;font-size:.9rem}
+.tc-toast div{display:flex;gap:8px}
+.tc-toast button{flex:1;min-height:44px;border-radius:999px;border:1px solid rgba(233,199,123,.35);background:none;color:var(--txt);font-weight:800;font-size:.86rem}
+.tc-toast .tc-t-yes{background:var(--grad);color:#120b00;border-color:transparent}
+.tc-tilt-later{display:block;margin:1rem auto 0;min-height:44px;font-family:var(--fm);font-size:.72rem;letter-spacing:.06em;color:#a8946a;background:none;border:1px solid rgba(233,199,123,.25);border-radius:999px;padding:.6em 1.2em}
+body.lock .tc-toast,body.film .tc-toast{display:none}
+/* Reveal auf dem Handy quer: ganze Fläche bis unter die Notch und unter Safaris Leisten (große Viewport-Höhe), Bedienelemente bleiben in den sicheren Rändern */
+@media (orientation:landscape){
+  html.tc #reveal{inset:0 0 auto 0;height:100vh;height:100lvh;width:100vw}
+  html.tc .rv-prog{bottom:env(safe-area-inset-bottom,0px)}
+}
 /* Aktionsleiste unten */
 .tc-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;gap:8px;padding:7px;border-radius:999px;background:rgba(14,11,18,.9);border:1px solid rgba(233,199,123,.3);box-shadow:0 14px 40px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform:translateY(160%);transition:transform .5s cubic-bezier(.7,0,.2,1)}
 .tc-bar.on{transform:none}
@@ -833,8 +848,13 @@ html.tc #simBadge{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 html.tc footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* Reveal: sichere Ränder + Hinweis "quer drehen" (nur Hochformat, blendet kurz nach dem Start des Flugs ein und wieder aus) */
 html.tc .rv-skip{top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));min-height:40px}
-.tc-rot{position:absolute;left:50%;bottom:calc(8% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:66;font-family:var(--fm);font-size:12px;letter-spacing:.06em;color:#ffe7b0;background:rgba(10,8,14,.7);border:1px solid rgba(233,199,123,.4);border-radius:999px;padding:.6em 1.1em;white-space:nowrap;pointer-events:none;opacity:0;animation:tcRot 6s ease 11s 1 both}
-@keyframes tcRot{0%,100%{opacity:0}12%,85%{opacity:1}}
+/* Karussell: Gold markiert die gerade mittige Karte (wie die Punkte), nicht die zuletzt gedrückte */
+html.tc .tc-car>*{transition:border-color .35s,box-shadow .35s,transform .35s}
+html.tc .tc-car>.tc-sel{border-color:rgba(255,206,120,.7)!important;box-shadow:0 0 0 1px rgba(255,206,120,.35),0 18px 50px rgba(255,150,30,.22)}
+html.tc .tc-car>.tc-sel>.fx-shine{opacity:1;--mx:50%;--my:22%}
+html.tc .tc-car>:not(.tc-sel)>.fx-shine{opacity:0!important}
+.tc-rot{position:absolute;left:50%;bottom:calc(8% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:66;font-family:var(--fm);font-size:12px;letter-spacing:.06em;color:#ffe7b0;background:rgba(10,8,14,.7);border:1px solid rgba(233,199,123,.4);border-radius:999px;padding:.6em 1.1em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .45s}
+.tc-rot.on{opacity:1}
 @media (orientation:landscape){.tc-rot{display:none}}
 @media (prefers-reduced-motion:reduce){.tc-rip{display:none}}
 
@@ -1980,10 +2000,11 @@ const REVIEWS = [
   ['Elias Pfänder', 'Entrepreneur seit dem Gespräch', 5, 'Bewundere dein Entrepreneur-Sein und habe seit dem Gespräch mit dir mein Leben um 360° gedreht.'],
   ['Professor Dr. Hamudi', 'Werkstatt geschlossen, Depot geöffnet', 5, 'Auf Philips Rat habe ich meine Hebebühne verkauft und alles in $PHIL gesteckt. Meine Mitarbeiter zahle ich seitdem auch in $PHIL. Mitarbeiter habe ich keine mehr und schraube jetzt auf Knien, aber drei Lambo-Stellplätze sind schon reserviert.', 'hamudi'],
   ['Benny', 'Chief Hype Officer', 5, 'Seit ich Philip kenne, schlafe ich nur noch 4 Stunden. Der Rest ist Chart.', 'benny'],
-  ['Mein Steuerberater (weint)', 'Kanzlei, 2. Stock', 5, 'Bitte hören Sie auf, mir Screenshots von Charts zu schicken. Das ist keine Buchhaltung.'],
+  ['Mein Steuerberater (weint)', 'Kanzlei, 2. Stock', 1, 'Bitte hören Sie auf, mir Screenshots von Charts zu schicken. Das ist keine Buchhaltung.'],
   ['Hodl-Hannes K.', 'hält seit 2021', 5, 'Ich halte seit Jahren. Was genau, weiß ich nicht mehr. Aber ich halte.'],
   ['Der Kioskbesitzer um die Ecke', 'akzeptiert nur Bargeld', 4, 'Er will seinen Energydrink jetzt in $PHIL bezahlen. Ich nehme das nicht an. Trotzdem netter Junge.'],
   ['Goono Braunbär', 'Leergut-Wal', 5, '25 Cent pro Flasche, 100 % in $PHIL. Andere nennen es Hunger, ich nenne es Diamond Hands.', 'goono'],
+  ['Herr Schmid · Filialleiter', 'Hausverbot erteilt', 1, 'Risikobereitschaft (0–10)? <b class="rev-a">Philip: „Ja.“</b><br>Kontostand? <b class="rev-a">Philip: „Kommt noch.“</b><br>Kredit? <b class="rev-a">Abgelehnt!</b>', null, true],
   ['Sandra aus dem Discord', 'Mod seit Dienstag', 5, 'Bester Call ever!!! Bin jetzt 40 % im Minus, aber mental 300 % im Plus.'],
   ['Diamond-Dieter W.', 'verkauft nie', 5, 'Meine Hände sind so diamanten, ich komme nicht mehr durch die Flughafenkontrolle.'],
   ['FOMO-Fabian R.', 'Käufer am Hoch', 5, 'Habe am Allzeithoch gekauft. Philip sagt, das sei „antizyklisch gedacht“. Fühlt sich richtig an.'],
@@ -1991,6 +2012,7 @@ const REVIEWS = [
   ['Chantal vom Padel-Platz', 'Platz 3, donnerstags', 5, 'Er erklärt mir zwischen den Ballwechseln die Blockchain. Ich habe trotzdem gewonnen.'],
   ['Krypto-Kevin B.', 'Chart-Enthusiast', 5, 'Früher hatte ich Hobbys. Jetzt habe ich Kerzencharts. Danke, Philip.'],
   ['Die Nachbarin (3. Stock)', 'leichter Schlaf', 4, 'Um drei Uhr nachts ruft jemand „TO THE MOON“. Ansonsten ein ruhiges Haus.'],
+  ['Ex-Mitbewohner', 'Kaution nie wiedergesehen', 2, 'Miete kam immer pünktlich. In $PHIL. Ich wohne jetzt wieder bei meinen Eltern.'],
   ['Rendite-Renate S.', 'Ex-Sparerin', 5, 'Mein Sparbuch hat mich verlassen. Zu Recht.'],
   ['Der Typ vom Sportwagen-Autohaus', 'kennt ihn vom Sehen', 5, 'Er kommt jeden Samstag zur Probefahrt. Gekauft hat er noch nichts. Wir mögen ihn.'],
   ['Moonboy-Mirko', 'fragt täglich', 5, 'Wann Mond? Philip: „Bald.“ Mehr muss ich nicht wissen.']
@@ -2000,7 +2022,7 @@ function wallInit() {
   // Jede Spalte ist ein eigener kleiner Scroll-Bereich; ist sie am Ende, scrollt die Seite weiter. Zeiger über der Spalte oder Berührung = Pause,
   // ein paar Sekunden ohne Eingabe -> läuft weiter. "Alle Bewertungen anzeigen" klappt alles als ruhiges Raster auf.
   const wall = $('#wall'), more = $('#wallMore'), cols = ['#ffc266', '#ff9000', '#8fe9ff', '#35e08f', '#ff8fb1', '#c9b6ff'];
-  const card = (r, i, dup) => { const ini = r[0].replace(/^(Der|Die|Mein|Philips)\s/, '').split(/[\s-]+/).filter(w => /^[A-Za-zÄÖÜ]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join(''); return `<article class="rev-card${r[4] ? ' has-photo' : ''}${dup ? ' dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><div class="stars">${'★'.repeat(r[2])}<i>${'★'.repeat(5 - r[2])}</i></div><p>„${r[3]}“</p><div class="rev-who">${r[4] ? `<img class="ava" src="${AVATAR_IMG[r[4]]}" alt="${r[0]}">` : `<span class="ava" style="background:${cols[i % cols.length]}">${ini}</span>`}<span><b>${r[0]}</b><small>${r[1]} · verifiziert von Philip</small></span></div></article>`; };
+  const card = (r, i, dup) => { const ini = r[0].replace(/^(Der|Die|Mein|Philips)\s/, '').split(/[\s-]+/).filter(w => /^[A-Za-zÄÖÜ]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join(''); return `<article class="rev-card${r[4] ? ' has-photo' : ''}${dup ? ' dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><div class="stars">${'★'.repeat(r[2])}<i>${'★'.repeat(5 - r[2])}</i></div><p${r[5] ? ' class="rev-dlg"' : ''}>${r[5] ? r[3] : '„' + r[3] + '“'}</p><div class="rev-who">${r[4] ? `<img class="ava" src="${AVATAR_IMG[r[4]]}" alt="${r[0]}">` : `<span class="ava" style="background:${cols[i % cols.length]}">${ini}</span>`}<span><b>${r[0]}</b><small>${r[1]} · verifiziert von Philip</small></span></div></article>`; };
   let curN = 0, C = [], all = false, vis = false, raf = 0, last = 0;
   function build() {
     const n = innerWidth <= 560 ? 1 : innerWidth <= 900 ? 2 : 3; if (n === curN) return; curN = n;
@@ -2926,32 +2948,48 @@ const Touch = (() => {
     const at = (e) => { const el = e.target.closest && e.target.closest('.card, .shot, .rev-card'); if (!el) return null; const sh = el.querySelector(':scope > .fx-shine'); if (sh) { const r = el.getBoundingClientRect(); sh.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); sh.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); } return el; };
     const off = () => { if (cur) { const c = cur; cur = null; clearTimeout(to); to = setTimeout(() => c.classList.remove('fx-hot', 'tc-press'), 260); } };
     addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return; const el = at(e); if (el) { clearTimeout(to); if (cur && cur !== el) cur.classList.remove('fx-hot', 'tc-press'); cur = el; el.classList.add('fx-hot', 'tc-press'); }
+      if (e.pointerType === 'mouse') return; const el = at(e); if (el) { clearTimeout(to); if (cur && cur !== el) cur.classList.remove('fx-hot', 'tc-press'); cur = el; el.classList.add('tc-press'); if (!el.closest('.tc-car')) el.classList.add('fx-hot'); } // im Karussell zeigt Gold die AUSWAHL (tc-sel), nicht den Druck
       const b = e.target.closest && e.target.closest('.btn, .rv-go, .tabs button, .tb-nav a'); if (b && !REDUCED) { const r = b.getBoundingClientRect(), w = document.createElement('span'); w.className = 'tc-rip'; w.style.left = (e.clientX - r.left) + 'px'; w.style.top = (e.clientY - r.top) + 'px'; b.appendChild(w); setTimeout(() => w.remove(), 650); }
     }, { passive: true });
     addEventListener('pointermove', (e) => { if (cur && e.pointerType !== 'mouse') at(e); }, { passive: true });
-    ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, off, { passive: true })); addEventListener('scroll', off, { passive: true });
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(ev => addEventListener(ev, off, { passive: true })); addEventListener('scroll', off, { passive: true });
   }
 
   /* ---------- Wisch-Karussell: natives Scrollen mit Einrasten (scroll-snap) + Punkte ---------- */
   function carousel(track, label) {
     if (!track) return; track.classList.add('tc-car'); track.setAttribute('aria-label', label);
     const items = [...track.children].filter(c => !c.classList.contains('fx-hs-txt')), dots = document.createElement('div'); dots.className = 'tc-dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = items.map(() => '<i></i>').join(''); track.after(dots);
-    const upd = () => { const c = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = 1e9; items.forEach((it, i) => { const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === best)); };
-    let raf = 0; track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(upd); }, { passive: true }); upd(); addEventListener('resize', upd);
+    const upd = () => { const c = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = 1e9; items.forEach((it, i) => { const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === best)); items.forEach((it, i) => it.classList.toggle('tc-sel', i === best)); };
+    let raf = 0; track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(upd); }, { passive: true }); upd(); setTimeout(upd, 1200); addEventListener('resize', upd);
     [...dots.children].forEach((d, i) => d.addEventListener('click', () => track.scrollTo({ left: items[i].offsetLeft - (track.clientWidth - items[i].offsetWidth) / 2, behavior: 'smooth' })));
   }
 
-  /* ---------- Lagesensor-Parallax: Handy neigen = Ebenen wandern (wie die Maus am Desktop). iOS braucht eine Erlaubnis per Tipp. ---------- */
+  /* ---------- Lagesensor-Parallax: Handy neigen = Ebenen wandern (wie die Maus am Desktop) ----------
+     iOS verlangt eine Erlaubnis aus einem Tipp heraus: dafür erscheint nach dem Laden einmal ein kleiner Hinweis oben rechts
+     ("Aktivieren" / "Später"); die Wahl wird gemerkt. Android liefert die Werte ohne Nachfrage -> still einschalten.
+     Geräte ohne Sensor: es kommen nie Werte, es erscheint nichts. Im Footer bleibt ein kleiner Schalter zum Nachholen. */
   function gyro() {
-    if (REDUCED || !window.DeviceOrientationEvent || typeof FX === 'undefined' || !FX.M) return; let b0 = null, last = 0;
-    const on = (e) => { if (e.gamma == null) return; const now = performance.now(); if (now - last < 40) return; last = now; if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .02; // Grundhaltung langsam nachführen
+    if (REDUCED || typeof FX === 'undefined' || !FX.M) return; let DOE; try { DOE = window.DeviceOrientationEvent; } catch (e) { } if (!DOE) return;
+    const KEY = 'kp-tilt', get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { } };
+    let b0 = null, last = 0, live = false;
+    const on = (e) => { if (e.gamma == null || e.beta == null) return; const now = performance.now(); if (now - last < 40) return; last = now; if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .02; // Grundhaltung langsam nachführen
       FX.M.nx = clamp(e.gamma / 22, -1, 1); FX.M.ny = clamp((e.beta - b0) / 22, -1, 1); FX.M.seen = true; FX.wake(400); };
-    const listen = () => addEventListener('deviceorientation', on, { passive: true });
-    if (typeof DeviceOrientationEvent.requestPermission !== 'function') { listen(); return; }
-    let asked = false; try { asked = sessionStorage.getItem('kp-gyro') === 'nein'; } catch (e) { } if (asked) return;
-    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tc-gyro'; chip.innerHTML = '✨ Neigen aktivieren'; const hero = $('.hero-in'); if (!hero) return; hero.appendChild(chip);
-    chip.onclick = () => { DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') listen(); else try { sessionStorage.setItem('kp-gyro', 'nein'); } catch (e) { } }).catch(() => { }).then(() => chip.remove()); };
+    const listen = () => { if (live) return; live = true; addEventListener('deviceorientation', on, { passive: true }); root.classList.add('tc-tilt'); };
+    const needAsk = (() => { try { return typeof DOE.requestPermission === 'function'; } catch (e) { return false; } })();
+    if (!needAsk) { listen(); return; } // Android & Co.: ohne Nachfrage
+    const ask = () => { let p; try { p = DOE.requestPermission(); } catch (e) { return Promise.resolve(false); } return Promise.resolve(p).then((r) => { const ok = r === 'granted'; set(ok ? 'ja' : 'nein'); if (ok) listen(); return ok; }, () => false); };
+    // Schalter im Footer (immer da, solange nicht aktiv)
+    const foot = $('footer .wrap'); let later = null; if (foot) { later = document.createElement('button'); later.type = 'button'; later.className = 'tc-tilt-later'; later.textContent = '✨ Bewegungseffekte aktivieren'; later.onclick = () => ask().then((ok) => { if (ok) later.remove(); else later.textContent = 'Bewegungseffekte: in den Safari-Einstellungen erlauben'; }); foot.appendChild(later); }
+    const choice = get();
+    if (choice === 'ja') { const once = () => { removeEventListener('touchend', once); removeEventListener('click', once); ask().then((ok) => { if (ok && later) later.remove(); }); }; addEventListener('touchend', once, { passive: true }); addEventListener('click', once); return; } // schon erlaubt: beim ersten Tipp still wieder einschalten
+    if (choice) return; // "nein" / "später": nicht noch einmal fragen
+    const t = document.createElement('div'); t.className = 'tc-toast'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Bewegungseffekte');
+    t.innerHTML = '<p>✨ Für das volle Erlebnis:<br><b>Bewegungseffekte aktivieren?</b></p><div><button type="button" class="tc-t-yes">Aktivieren</button><button type="button" class="tc-t-no">Später</button></div>';
+    const gone = () => { t.classList.remove('on'); setTimeout(() => t.remove(), 500); };
+    t.querySelector('.tc-t-yes').onclick = () => { ask().then((ok) => { if (ok && later) later.remove(); }); gone(); };
+    t.querySelector('.tc-t-no').onclick = () => { set('später'); gone(); };
+    const show = () => { if (phase === 'wartung' || document.body.classList.contains('lock')) { setTimeout(show, 1500); return; } document.body.appendChild(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on'))); };
+    setTimeout(show, 2200); // nach dem Preloader
   }
 
   /* ---------- Aktionsleiste unten: runter = weg, hoch = da ---------- */
@@ -2963,9 +3001,12 @@ const Touch = (() => {
     let idle = 0; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { if (scrollY > 420) b.classList.add('on'); }, 900); }, { passive: true }); // bleibt man stehen, kommt sie wieder
   }
 
-  /* ---------- Reveal im Hochformat: kurzer Hinweis "quer drehen" ---------- */
+  /* ---------- Reveal im Hochformat: Hinweis "quer drehen" – vom Start (≈2 s) bis das echte Flugbild beginnt oder bis gedreht wird ---------- */
   function rotateHint() {
-    new MutationObserver(() => { const rv = $('#reveal'); if (!rv) return; let h = rv.querySelector('.tc-rot'); if (root.classList.contains('rv-open')) { if (h) h.remove(); h = document.createElement('div'); h.className = 'tc-rot'; h.textContent = '📱 Quer drehen für den Kino-Modus'; rv.appendChild(h); } else if (h) h.remove(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    let h = null, iv = 0;
+    const tickH = () => { const rv = $('#reveal'); if (!rv || !window.__reveal) return; if (!h || h.parentNode !== rv) { h = document.createElement('div'); h.className = 'tc-rot'; h.textContent = '📱 Quer drehen für den Kino-Modus'; rv.appendChild(h); }
+      const t = __reveal.time, c0 = (__reveal.T && __reveal.T.clip0) || 9.5; h.classList.toggle('on', __reveal.running && t >= 2 && t < c0 && innerHeight > innerWidth); };
+    new MutationObserver(() => { clearInterval(iv); if (root.classList.contains('rv-open')) iv = setInterval(tickH, 200); else if (h) h.classList.remove('on'); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
   function init() {
@@ -3277,7 +3318,8 @@ const Reveal = (() => {
     gc.putImageData(id, 0, 0); q('.rv-grain').style.backgroundImage = `url(${g.toDataURL()})`;
     q('#rvSkip').onclick = () => close(); el.sound = q('#rvSound'); el.sound.onclick = soundOn;
     addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape' && !film) close(); });
-    addEventListener('resize', () => { if (isOpen) { size(); render(); } });
+    const relayout = () => { if (isOpen) { size(); render(); } }; addEventListener('resize', relayout); addEventListener('orientationchange', () => { relayout(); setTimeout(relayout, 350); }); // Drehen: sofort + nach Safaris Animation neu einpassen
+    if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
     root.addEventListener('pointermove', idle); root.addEventListener('pointerdown', idle);
     built = true;
   }
@@ -3668,7 +3710,8 @@ const Reveal = (() => {
     if (c.state !== 'running') { try { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } catch (e) { } try { const b = c.createBuffer(1, 1, 22050), n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(0); } catch (e) { } }
     return c;
   }
-  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, () => { if (WA.state !== 'idle' || WA.ctx) waResume(); }, { capture: true, passive: true }));
+  // WICHTIG: Der AudioContext entsteht und läuft NUR durch die Reveal-Knöpfe ("Mit Ton ansehen", "Nochmal ansehen", Hero-Replay, "Ton an").
+  // Kein Wecken bei beliebigen Klicks – sonst hält das System die Seite für eine Tonquelle (AirPods springen um). Nach dem Reveal: suspend().
   // iPhone/iPad mit Stummschalter: Web Audio bleibt dort stumm, solange die Audio-Sitzung nicht auf "Wiedergabe" steht. Für ältere iOS-Versionen
   // (ohne navigator.audioSession) läuft während des Reveals ein winziges, stilles <audio> in Schleife mit – im selben Klick gestartet, beim Schließen gestoppt.
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
@@ -3683,13 +3726,18 @@ const Reveal = (() => {
     }
     try { const p = keep.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
   }
-  function waLoad() {
-    if (waOff() || WA.p) return WA.p || Promise.resolve(); const c = waCtx(); if (!c) { WA.state = 'failed'; return WA.p = Promise.resolve(); }
+  // Laden + Dekodieren OHNE Ton-Ausgabe: über einen OfflineAudioContext (öffnet kein Ausgabegerät). Gibt es den nicht, wird erst im Klick dekodiert.
+  function waLoad(live) {
+    if (waOff() || WA.p) return WA.p || Promise.resolve();
+    if (!(window.AudioContext || window.webkitAudioContext)) { WA.state = 'failed'; return WA.p = Promise.resolve(); }
+    let c = null; const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { if (OAC) c = new OAC(2, 2, 44100); } catch (e) { c = null; }
+    if (!c) { if (!live) return Promise.resolve(); c = waCtx(); if (!c) { WA.state = 'failed'; return WA.p = Promise.resolve(); } } // kein Offline-Kontext: erst im Klick (live) dekodieren
     WA.state = 'loading'; const url = QS.get('musik') || MUSIC.src;
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
     const dec = (ab) => new Promise((res, rej) => { try { const r = c.decodeAudioData(ab, res, rej); if (r && r.catch) r.catch(rej); } catch (e) { rej(e); } }); // Callback-Form (altes Safari) + Promise-Form
     return WA.p = get(url).catch(() => get(fresh(url))).then(dec).then((b) => { WA.buf = b; WA.state = 'ready'; }, (e) => { WA.state = 'failed'; console.warn('Reveal: Web-Audio-Musik nicht verfügbar (' + (e && (e.message || e.name)) + ') – Ausweichen auf <audio>.'); if (!audio) makeAudio(url, 1, () => { }); });
   }
+  function waSleep() { if (WA.ctx && WA.ctx.state === 'running') { try { const p = WA.ctx.suspend(); if (p && p.catch) p.catch(() => { }); } catch (e) { } } } // Tonausgabe freigeben
   function waStop() { WA.pending = 0; if (WA.src) { try { WA.src.onended = null; WA.src.stop(0); WA.src.disconnect(); } catch (e) { } WA.src = null; } WA.playing = false; }
   function waPlay(offset) {
     waStop(); const c = WA.ctx, n = c.createBufferSource(); n.buffer = WA.buf; n.connect(WA.gain); const at = c.currentTime + .04;
@@ -3727,6 +3775,7 @@ const Reveal = (() => {
   function start(from = 0, waited = false) {
     if (!tl || film) return; stopRun(); setTime(from); stall = 0; audioPending = 0;
     const c = waResume(); keepAlive(true); // zuerst und synchron: AudioContext im Klick wecken (+ iOS: Audio-Sitzung auf Wiedergabe)
+    if (c && WA.state === 'idle') waLoad(true); // noch nichts dekodiert (kein Offline-Kontext): jetzt
     if (c && WA.state === 'loading' && !waited) { // Musik noch nicht dekodiert: kurz "lädt …", dann geht es mit Ton los (der Kontext ist durch den Klick schon wach)
       el.load.classList.remove('off'); const tok = ++startTok; Promise.race([WA.p, new Promise(r => setTimeout(r, 8000))]).then(() => { if (tok !== startTok || !isOpen) return; el.load.classList.add('off'); start(from, true); }); return;
     }
@@ -3789,7 +3838,7 @@ const Reveal = (() => {
     return preload().then(() => { size(); el.load.classList.add('off'); setTime(0); render(); window.__revealReady = true; if (!film && isOpen) start(0); });
   }
   // ended = true: natürliches Ende. In beiden Fällen: Musik aus, Overlay zu, onClose (Seite schaltet auf "gesehen" und zeigt den Chart).
-  function close(ended) { if (!built || !isOpen) return; startTok++; stopRun(); keepAlive(false); if (el.sound) el.sound.hidden = true; if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
+  function close(ended) { if (!built || !isOpen) return; startTok++; stopRun(); keepAlive(false); waSleep(); if (el.sound) el.sound.hidden = true; if (clip) clip.pause(); root.hidden = true; root.style.clipPath = ''; isOpen = false; document.body.classList.remove('lock'); document.documentElement.classList.remove('rv-open'); clearTimeout(idleT); if (!film && onClose) onClose(ended === true); }
   // Mauszeiger: während des Reveals nach 2 s Ruhe ausblenden, bei Bewegung wieder da (✕ bleibt bedienbar)
   let idleT = 0; function idle() { if (!root) return; root.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (isOpen) root.classList.add('idle'); }, 2000); }
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
