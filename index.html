@@ -474,6 +474,51 @@ img,video,canvas,.rv-ava,.ava{-webkit-touch-callout:none;-webkit-user-select:non
 .rev-card p.rev-dlg{line-height:1.7}
 .rev-card .rev-a{font-weight:800;background:linear-gradient(100deg,#e9c77b,#ffd98a 50%,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
 
+/* ---------- Phasen-Helfer: ab Countdown-Ende (reveal + vorbei); vor/nach dem Video ---------- */
+body:not([data-phase="reveal"]):not([data-phase="vorbei"]) .only-after{display:none!important}
+body[data-rv="armed"] .after-seen,body:not([data-rv="armed"]) .after-armed{display:none!important}
+/* ---------- Motto im Hero: "Go BIG or go home" ---------- */
+.motto{font-family:var(--fd);font-size:clamp(2.05rem,6.4vw,5.2rem);line-height:.9;display:flex;flex-direction:column;align-items:center;letter-spacing:-.03em;white-space:nowrap;width:max-content;font-weight:900}
+.hero h1.motto{max-width:100%;margin:1.1rem auto 1.5rem;text-wrap:nowrap;line-height:.9;letter-spacing:-.03em;font-weight:900}
+.motto .m-row{display:inline-flex;align-items:baseline;gap:.22em}
+.motto .m-s{font-family:var(--fd);font-weight:800;font-size:clamp(1.5rem,4.6vw,3.6rem);color:#fff;letter-spacing:-.03em}
+.motto .m-2{margin-top:.12em}
+.motto .m-big{font-family:var(--fd);font-weight:900;font-size:clamp(5.4rem,21vw,15rem);line-height:.84;letter-spacing:-.05em;padding:0 .06em .04em 0;background:linear-gradient(100deg,#8a6420 0%,#d9b05a 12%,#fff6d8 24%,#e9c77b 36%,#9c7226 50%,#e6c273 64%,#fff3cf 76%,#b88a35 88%,#8a6420 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 34px rgba(255,170,50,.35));animation:mottoSheen 7s linear infinite}
+@keyframes mottoSheen{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.motto .m-big{animation:none}}
+/* "Ich hab's euch gesagt …" + deutliche Aufforderung */
+.told{display:flex;flex-direction:column;align-items:center;gap:1.1rem;margin:0 auto 1.6rem}
+.told-l{font-family:var(--fd);font-weight:800;font-size:clamp(1.35rem,3.6vw,2.4rem);letter-spacing:-.02em;line-height:1.1}
+.told-dots i{font-style:normal;animation:toldDot 1.5s infinite both}.told-dots i:nth-child(2){animation-delay:.25s}.told-dots i:nth-child(3){animation-delay:.5s}
+@keyframes toldDot{0%,20%{opacity:.15}50%,100%{opacity:1}}
+.btn-xl{font-size:clamp(1.05rem,2.6vw,1.45rem);padding:1.1em 1.9em}
+.after-armed .btn-xl{animation:rvGoPulse 1.4s ease-out infinite}
+.told-arrow{width:18px;height:18px;border-right:3px solid #ffc266;border-bottom:3px solid #ffc266;transform:rotate(45deg);animation:toldArrow 1.2s ease-in-out infinite;margin-top:.2rem}
+@keyframes toldArrow{0%,100%{transform:translateY(0) rotate(45deg);opacity:.5}50%{transform:translateY(9px) rotate(45deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.told-dots i,.told-arrow,.after-armed .btn-xl{animation:none}}
+/* ---------- Philips Lebensmotto: beschlagener Spiegel ---------- */
+.mir{--fog:1;--w1:1;--w2:1;padding:clamp(60px,9vw,110px) 0;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(255,170,60,.06),transparent 70%)}
+.mir-wrap{display:flex;flex-direction:column;align-items:center;gap:1.6rem;width:100%}
+.mirror{position:relative;width:min(78vw,460px);height:min(64vh,600px);min-height:340px;border-radius:230px 230px 26px 26px/200px 200px 26px 26px;overflow:hidden;background:linear-gradient(160deg,#1d2028 0%,#0e1016 45%,#161920 100%);border:1px solid rgba(233,199,123,.55);box-shadow:0 0 0 7px #0b0910,0 0 0 8px rgba(233,199,123,.35),0 40px 90px rgba(0,0,0,.65),0 0 80px rgba(255,160,40,.12)}
+.mir-refl{position:absolute;left:50%;bottom:-8%;width:92%;transform:translateX(-50%);opacity:.34;filter:grayscale(.9) brightness(.75) contrast(1.1)}
+.mir-refl img{width:100%;height:auto;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
+.mir-light{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,transparent 22%,transparent 60%,rgba(255,255,255,.05) 100%),radial-gradient(ellipse 80% 30% at 50% 0%,rgba(255,226,170,.28),transparent 70%)}
+.mir-fog{position:absolute;inset:0;opacity:var(--fog);background:radial-gradient(ellipse 60% 45% at 30% 30%,rgba(255,255,255,.2),transparent 70%),radial-gradient(ellipse 70% 50% at 70% 65%,rgba(235,240,250,.16),transparent 70%),linear-gradient(180deg,rgba(214,220,232,.34),rgba(196,203,216,.46));-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.mir-drops{position:absolute;inset:0;opacity:calc(var(--fog)*var(--fog))}
+.mir-drops i{position:absolute;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,.12) 55%,rgba(0,0,0,.12));box-shadow:0 1px 2px rgba(0,0,0,.3);opacity:var(--o)}
+.mir-drops u{position:absolute;width:3px;border-radius:2px;background:linear-gradient(180deg,rgba(20,22,30,.5),rgba(20,22,30,.18) 80%,transparent);transform-origin:50% 0;transform:scaleY(var(--w2))}
+.mir-txt{position:absolute;left:0;right:0;top:22%;display:flex;flex-direction:column;align-items:center;gap:.1em;transform:rotate(-5deg);margin:0}
+.mir-l{display:block}.mir-l.l1{clip-path:inset(-30% calc((1 - var(--w1))*100%) -30% -10%)}.mir-l.l2{clip-path:inset(-30% calc((1 - var(--w2))*100%) -30% -10%)}
+.mir-l b{display:block;font-family:var(--fb);font-weight:800;font-style:italic;font-size:clamp(2.9rem,12.5vw,5.6rem);line-height:1.08;letter-spacing:-.01em;color:rgba(26,22,20,.5);text-shadow:0 0 1px rgba(255,220,150,.9),0 0 14px rgba(255,190,90,.75),0 0 34px rgba(255,160,40,.5);-webkit-text-stroke:1.6px rgba(255,220,150,.95);filter:blur(.3px);white-space:nowrap}
+.mir-l.l2 b{font-size:clamp(2.05rem,8.9vw,4rem)}
+.mir-cap{text-align:center}.mir-cap .eyebrow{margin-bottom:.4rem}.mir-cap p{font-family:var(--fd);font-weight:700;font-size:clamp(1rem,2.4vw,1.35rem);letter-spacing:-.01em}
+.mir-steps{max-width:min(92vw,720px);text-wrap:balance}
+.mir-steps span{display:inline-block;white-space:nowrap;opacity:1;transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+html.fx .mir-steps span:not(.on){opacity:0;transform:translateY(10px)}
+.mir-steps .mir-shake{color:#ffd98a}
+.mir-steps .mir-shake.on{animation:rvTremble .2s linear infinite}
+@media (prefers-reduced-motion:reduce){.mir-steps .mir-shake.on{animation:none}}
+
 /* ---------- Toolbox (Dashboard) ---------- */
 .tb-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem;margin-bottom:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 .tb-nav-h{font-family:var(--fm);font-size:.7rem;letter-spacing:.08em;color:var(--mut);display:inline-flex;align-items:center;gap:.6em;padding:0 .8rem 0 .5rem;margin-right:auto}
@@ -676,8 +721,19 @@ img.ava{object-fit:cover;border:1.5px solid var(--o1)}
    Nur transform/opacity. html.fx = Effekte aktiv, html.fx-fine = Maus/Trackpad, bei prefers-reduced-motion bleibt alles aus. */
 
 /* ---------- Preloader ---------- */
-#pre{position:fixed;inset:0;z-index:3000;background:#060508;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;transition:transform .9s cubic-bezier(.76,0,.24,1),opacity .5s .5s}
-#pre.done{transform:translateY(-100%);opacity:0}
+#pre{position:fixed;inset:0;z-index:3000;pointer-events:none;overflow:hidden}
+#pre .pre-bg{position:absolute;inset:0;background:#060508;transition:opacity .95s cubic-bezier(.6,0,.2,1)}
+#pre .pre-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s}
+/* Motto riesig und kaum sichtbar hinter Münze + Ladebalken; beim Fertigladen fährt GENAU dieses Element an die Stelle der Hero-Überschrift */
+#pre .pre-motto{position:absolute;left:50%;top:50%;margin:0;opacity:.075;transform:translate(-50%,-50%) scale(var(--ps,1.6));transform-origin:50% 50%;will-change:transform,opacity;text-align:center}
+#pre .pre-motto .m-big{filter:none}
+#pre.morph .pre-bg,#pre.fade .pre-bg{opacity:0}
+#pre.morph .pre-c,#pre.fade .pre-c{opacity:0}
+#pre.morph .pre-motto{transition:transform 1.05s cubic-bezier(.7,0,.16,1),opacity .9s ease .1s;opacity:1}
+#pre.fade .pre-motto{transition:opacity .5s;opacity:0}
+html.fx-pre-m #heroMotto{opacity:0}
+html.fx-pre-r .hero-in>*:not(.motto){opacity:0;transform:translateY(18px)}
+html.fx-build .hero-in>*:not(.motto){transition:opacity .8s ease .35s,transform .8s cubic-bezier(.2,.8,.2,1) .35s}
 #pre svg{width:78px;height:78px;filter:drop-shadow(0 0 30px rgba(255,160,40,.55));animation:wspin 1.6s ease-in-out infinite}
 #pre .pre-n{font-family:var(--fd);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:1;letter-spacing:-.04em;background:linear-gradient(100deg,#8a6420,#e9c77b 30%,#fff3cf 50%,#e9c77b 70%,#8a6420);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 #pre .pre-l{width:min(260px,60vw);height:1px;background:rgba(233,199,123,.2);overflow:hidden}
@@ -743,7 +799,7 @@ html.fx-fine .btn,html.fx-fine .logo,html.fx-fine .social-link{will-change:trans
 .fx-prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:120;pointer-events:none;background:linear-gradient(90deg,#8a6420,#ffd98a,#ff9a1a);transform-origin:0 50%;transform:scaleX(0)}
 body.film .fx-prog,body[data-phase="wartung"] .fx-prog,body[data-phase="wartung"] .fx-kin{display:none}
 
-@media (prefers-reduced-motion:reduce){#pre,.fx-grain{display:none}.fx-w>span{transform:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.fx-grain{display:none}#pre svg{animation:none}.fx-w>span{transform:none;transition:none}}
 @media (hover:none),(pointer:coarse){.fx-cur,.fx-ring{display:none}.fx-grain{opacity:.028}}
 html.fx .coin-card.fx-scrub{transition:opacity .8s cubic-bezier(.2,.7,.2,1);transform-origin:50% 100%}
 
@@ -787,6 +843,9 @@ html.rv-open #reveal.idle,html.rv-open #reveal.idle *{cursor:none!important}
   html.fx .fx-hs-track .shot.shot-wide::before{display:none}
   html.fx .fx-hs-track .shot.shot-wide img{object-fit:cover}
 }
+/* Spiegel-Szene: angepinnt, Beschlag + Schrift folgen dem Scrollen (fx.js setzt --fog/--w1/--w2) */
+html.fx .mir{height:230vh;padding:0}
+html.fx .mir-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
 
 /* ======================= TOUCH-SCHICHT (touch.js) – nur html.tc (grober Zeiger) ======================= */
 html.tc{-webkit-tap-highlight-color:transparent}
@@ -865,6 +924,8 @@ html.tc .tc-car>:not(.tc-sel)>.fx-shine{opacity:0!important}
 .tc-rot.on{opacity:1}
 @media (orientation:landscape){.tc-rot{display:none}}
 @media (prefers-reduced-motion:reduce){.tc-rip{display:none}}
+html.tc .mir{height:175vh;height:175svh}
+html.tc .mir-fog{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 
 /* ======================= REVEAL-SEQUENZ ======================= */
 body.film .site,body.film #dev,body.film #wartung{display:none!important}
@@ -1213,15 +1274,9 @@ body.film{background:#000}
     <span class="badge only-reveal"><span class="live-dot"></span>Eilmeldung · Markt dreht durch</span>
     <span class="badge only-vorbei">✅ Trade abgeschlossen</span>
 
-    <h1 class="only-live">Der größte Trade <span class="grad">meines Lebens</span> steht bevor.</h1>
-    <h1 class="only-reveal rv-armed-only">Da braut sich <span class="grad">was zusammen.</span></h1>
-    <h1 class="only-reveal rv-seen-only">Ich hab's euch <span class="grad">gesagt.</span></h1>
-    <h1 class="only-vorbei">Bring dein Leben mit Krypto auf das <span class="grad">nächste Level</span></h1>
+    <h1 class="motto" id="heroMotto" aria-label="Go big or go home"><span class="m-row"><span class="m-s">Go</span> <span class="m-big">BIG</span></span> <span class="m-s m-2">or go home</span></h1>
 
-    <p class="lead only-live">Something big is coming. Am <b>16.01.2027 um 10:00&nbsp;Uhr</b> passiert etwas, das den Markt für immer verändert. Sagt Philip. Und Philip hat sich noch nie geirrt<sup>*</sup>.</p>
-    <p class="lead only-reveal rv-armed-only">Es ist so weit. Der $PHIL-Chart zuckt – schau ihn dir an. Jetzt.</p>
-    <p class="lead only-reveal rv-seen-only">Monatelang haben sie gelacht. Jetzt lacht nur noch einer – und der hat Diamond Hands.</p>
-    <p class="lead only-vorbei">Werde Teil unserer Coaching-Plattform und entdecke die Strategien, um mit Krypto erfolgreich zu sein – während du dein Leben selbstbestimmt gestaltest.</p>
+    <p class="lead only-live">Am <b>16.01.2027 um 10:00&nbsp;Uhr</b> passiert etwas, das den Markt für immer verändert. Sagt Philip. Und Philip hat sich noch nie geirrt<sup>*</sup>.</p>
 
     <div class="only-live">
       <div class="cd" id="cd" aria-label="Countdown bis 16.01.2027 10:00">
@@ -1231,6 +1286,18 @@ body.film{background:#000}
         <div class="cd-u"><div class="cd-d" data-u="s"></div><span class="cd-l">Sekunden</span></div>
       </div>
       <p class="cd-cap">bis <b>Samstag, 16.01.2027 · 10:00 Uhr</b> · Wecker stellen. Zwei.</p>
+    </div>
+
+    <!-- Ab dem Countdown-Ende: klare Aufforderung, den Chart zu prüfen (vor dem Video) bzw. zum Allzeithoch (danach / "vorbei") -->
+    <div class="told only-after after-armed">
+      <p class="told-l">Ich hab's euch gesagt<span class="told-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+      <span class="badge told-live"><span class="live-dot"></span>$PHIL bewegt sich gerade</span>
+      <a href="#coin" class="btn btn-primary btn-xl" id="heroChartCta" data-cur="Chart">↓ Jetzt den $PHIL-Chart checken</a>
+      <span class="told-arrow" aria-hidden="true"></span>
+    </div>
+    <div class="told only-after after-seen">
+      <p class="told-l">Ich hab's euch gesagt.</p>
+      <a href="#coin" class="btn btn-primary btn-xl" id="heroAthCta" data-cur="Chart">↓ Zum Allzeithoch</a>
     </div>
 
     <div class="only-reveal rv-seen-only">
@@ -1244,7 +1311,7 @@ body.film{background:#000}
       <p class="done-line">Mission erfüllt ✅<small>Der größte Trade aller Zeiten ist durch. $PHIL bleibt am Allzeithoch – für immer.</small></p>
     </div>
 
-    <div class="hero-cta">
+    <div class="hero-cta only-live">
       <a href="#coin" class="btn btn-primary">$PHIL-Chart ansehen</a>
       <a href="#termin" class="btn btn-ghost">Coaching sichern</a>
     </div>
@@ -1291,6 +1358,21 @@ body.film{background:#000}
         <div class="chart-ph" id="chartPh" hidden><svg viewBox="0 0 64 64" width="56" height="56"><use href="#philcoin"/></svg><strong>Launch am 24.12.</strong><span>Der Handel startet pünktlich zur Bescherung. Hodl dich bereit.</span></div>
       </div>
       <p class="chart-src">Datenquelle: Philips Bauchgefühl™ · Kurse in Echtzeit*</p>
+    </div>
+  </div>
+</section>
+
+<section id="motto" class="mir" aria-label="Philips Lebensmotto">
+  <div class="mir-pin">
+    <div class="mir-wrap">
+      <div class="mirror" id="mirror">
+        <div class="mir-refl"><img data-ava="philipLg" alt="" width="440" height="440"></div>
+        <div class="mir-light"></div>
+        <div class="mir-fog"></div>
+        <div class="mir-drops" id="mirDrops" aria-hidden="true"></div>
+        <p class="mir-txt" aria-label="Go big or go home"><span class="mir-l l1"><b>Go big</b></span><span class="mir-l l2"><b>or go home</b></span></p>
+      </div>
+      <div class="mir-cap"><span class="eyebrow">Philips Lebensmotto</span><p class="mir-steps"><span>4:30&nbsp;Uhr.</span> <span>Kalt duschen.</span> <span>Spiegel beschlägt.</span> <span>Motto steht.</span> <span class="mir-shake">Markt zittert.</span></p></div>
     </div>
   </div>
 </section>
@@ -1612,7 +1694,6 @@ body.film{background:#000}
 const T_LIVE_START   = Date.parse('2026-12-23T23:00:00Z'); // 24.12.2026 00:00 – Wartung endet, Seite + $PHIL-Launch
 const T_REVEAL_START = Date.parse('2027-01-16T09:00:00Z'); // 16.01.2027 10:00 – Countdown-Ende, Reveal
 const T_REVEAL_END   = Date.parse('2027-01-25T23:00:00Z'); // 26.01.2027 00:00 – Reveal-Phase endet ("vorbei")
-const T_HALBFINALE   = Date.parse('2027-05-21T10:00:00Z'); // 21.05.2027 – Hamburg Open Halbfinale (nur Info)
 
 // Alle "Termin buchen"/Paket-/Beitreten-Buttons und das Anfrage-Formular führen hierhin (neuer Tab). Bewusst KEINE E-Mail-Adresse auf der Seite.
 const RICK_URL = "https://www.youtube.com/watch?v=xvFZjo5PgG0";
@@ -2170,6 +2251,13 @@ const Sim = (() => {
   }
   return { start, end, get step() { return step; } };
 })();
+// Spiegel-Szene: Tropfen und Rinnsale (geseedet). Den Beschlag steuert fx.js übers Scrollen; ohne Effekte steht das fertige Bild.
+function mirrorInit() {
+  const d = $('#mirDrops'); if (!d) return; let h = '';
+  for (let i = 0; i < 26; i++) { const x = 6 + hash(i * 7 + 1) * 88, y = 8 + hash(i * 7 + 2) * 84, r = 3 + hash(i * 7 + 3) * 7; h += `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${r.toFixed(1)}px;height:${(r * 1.25).toFixed(1)}px;--o:${(.35 + hash(i * 7 + 4) * .5).toFixed(2)}"></i>`; }
+  for (let i = 0; i < 5; i++) { const x = 18 + hash(i * 11 + 50) * 64, y = 52 + hash(i * 11 + 51) * 14, l = 8 + hash(i * 11 + 52) * 16; h += `<u style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;height:${l.toFixed(1)}%;--k:${i}"></u>`; }
+  d.innerHTML = h;
+}
 async function boot() {
   const tq = QS.get('t'), tv = tq ? Date.parse(tq) : NaN;
   if (SIM) Sim.start(); else if (!isNaN(tv)) Clock.simBase = tv; else await Clock.sync();
@@ -2179,7 +2267,7 @@ async function boot() {
     Clock.simBase = { wartung: T_LIVE_START - 3 * 864e5, live: T_LIVE_START + lw * 0.5417, reveal: T_REVEAL_START + Math.min(20 * 60000, rw / 2), vorbei: T_REVEAL_END + 864e5 }[forcedPhase]; Clock.t0 = Date.now();
   }
   $$('img[data-ava]').forEach(i => { i.src = AVATAR_IMG[i.dataset.ava]; });
-  navInit(); devInit(); Ticker.init(); Chart.init(); scrollFx(); heroFx(); toolsInit(); wallInit(); bookingInit(); FX.init(); Touch.init();
+  navInit(); devInit(); Ticker.init(); Chart.init(); scrollFx(); heroFx(); toolsInit(); wallInit(); bookingInit(); mirrorInit(); FX.init(); Touch.init();
   $('#replayBtn').onclick = () => window.Reveal && Reveal.open();
   if (FILM) { document.body.classList.add('film'); phase = 'reveal'; document.body.dataset.phase = 'reveal'; Chart.refresh(); Reveal.open({ film: true }); return; }
   mainTick(); setInterval(mainTick, 250);
@@ -2712,11 +2800,23 @@ const FX = (() => {
 
   /* ---------- Preloader: 0 -> 100 mit der $PHIL-Münze ---------- */
   function preloader() {
-    if (OFF || REDUCED) return;
-    const p = document.createElement('div'); p.id = 'pre'; p.setAttribute('aria-hidden', 'true');
-    p.innerHTML = '<svg viewBox="0 0 64 64"><use href="#philcoin"/></svg><div class="pre-n">0</div><div class="pre-l"><i></i></div><div class="pre-t">$PHIL · Markt wird geladen</div>';
-    document.body.appendChild(p); const n = p.querySelector('.pre-n'), bar = p.querySelector('.pre-l i'), t0 = performance.now(), D = 1150;
-    const step = (ts) => { const k = clamp((ts - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 3), v = Math.round(e * 100); n.textContent = v; bar.style.transform = `scaleX(${e})`; if (k < 1) requestAnimationFrame(step); else { p.classList.add('done'); root.classList.add('fx-ready'); setTimeout(() => p.remove(), 1500); } };
+    if (OFF) return;
+    const hm = $('#heroMotto'), p = document.createElement('div'); p.id = 'pre'; p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = `<div class="pre-bg"></div><div class="pre-motto motto">${hm ? hm.innerHTML : ''}</div><div class="pre-c"><svg viewBox="0 0 64 64"><use href="#philcoin"/></svg><div class="pre-n">0</div><div class="pre-l"><i></i></div><div class="pre-t">$PHIL · Markt wird geladen</div></div>`;
+    document.body.appendChild(p); root.classList.add('fx-pre-m', 'fx-pre-r');
+    const pm = p.querySelector('.pre-motto'), n = p.querySelector('.pre-n'), bar = p.querySelector('.pre-l i'), t0 = performance.now(), D = REDUCED ? 500 : 1150;
+    const fit = () => { const w = pm.offsetWidth || 1; p.style.setProperty('--ps', Math.max(1.15, Math.min(2.4, innerWidth * 1.02 / w)).toFixed(3)); }; fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    const finish = () => {
+      const r = hm ? hm.getBoundingClientRect() : null, can = !REDUCED && r && r.width > 0 && hm.offsetParent !== null && r.bottom > 0 && r.top < innerHeight;
+      root.classList.add('fx-build'); root.classList.remove('fx-pre-r');
+      const end = (ms) => setTimeout(() => { root.classList.remove('fx-pre-m'); root.classList.add('fx-ready'); p.remove(); setTimeout(() => root.classList.remove('fx-build'), 900); }, ms);
+      if (!can) { p.classList.add('fade'); end(REDUCED ? 450 : 600); return; } // Wartungsseite, weggescrollt oder reduzierte Bewegung: weiche Blende
+      // Gemeinsames Element: das blasse Motto fährt und schrumpft genau auf die Hero-Überschrift (gleiche Schrift, gleiche Größe), dann übernimmt die echte
+      const dx = r.left + r.width / 2 - innerWidth / 2, dy = r.top + r.height / 2 - innerHeight / 2;
+      p.classList.add('morph'); pm.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(1)`; end(1220);
+    };
+    const step = (ts) => { const k = clamp((ts - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(e * 100); bar.style.transform = `scaleX(${e})`;
+      if (k < 1 || (document.body.dataset.phase === 'boot' && ts - t0 < 4500)) requestAnimationFrame(step); else requestAnimationFrame(finish); }; // erst weiter, wenn die Seite ihre Phase kennt (Überschrift steht am endgültigen Platz)
     requestAnimationFrame(step);
   }
 
@@ -2817,7 +2917,7 @@ const FX = (() => {
         } else if (ch.nodeType === 1 && ch.tagName !== 'BR') { const g = ch.classList.contains('grad'); if (g) { ch.classList.remove('grad'); ch.dataset.fxGrad = '1'; } split(ch, Object.assign(st, { grad: st.grad || g })); if (g) st.grad = false; }
       });
     };
-    const els = $$('.site h1, .site h2').filter(h => !h.closest('#reveal') && !h.closest('.tb'));
+    const els = $$('.site h1, .site h2').filter(h => !h.closest('#reveal') && !h.closest('.tb') && !h.classList.contains('motto'));
     els.forEach(h => { h.classList.add('fx-split'); h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim()); split(h, { i: 0, grad: false }); });
     const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('fx-in'); io.unobserve(e.target); } }), { threshold: .2, rootMargin: '0px 0px -8% 0px' });
     els.forEach(h => { if (h.closest('.hero')) { h.style.setProperty('--fxd', '1250ms'); h.classList.add('fx-in'); } else io.observe(h); });
@@ -2906,6 +3006,12 @@ const FX = (() => {
     });
   }
 
+  /* ---------- Spiegel "Philips Lebensmotto": beim Hereinscrollen beschlägt er, dann erscheint die Schrift wie mit dem Finger gezogen ---------- */
+  function mirror() {
+    const sec = $('#motto'); if (!sec) return; const steps = $$('.mir-steps span', sec), set = (k) => { const fog = clamp(k / .38, 0, 1), wr = clamp((k - .34) / .46, 0, 1); sec.style.setProperty('--fog', fog.toFixed(3)); sec.style.setProperty('--w1', clamp(wr * 2, 0, 1).toFixed(3)); sec.style.setProperty('--w2', clamp(wr * 2 - 1, 0, 1).toFixed(3)); const th = [.04, .16, .3, .62, .86]; steps.forEach((s, i) => s.classList.toggle('on', k >= th[i])); }; // fünf kurze Sätze nacheinander: Uhrzeit, Dusche, Beschlag, Motto, Markt
+    set(0); tasks.push(() => { const r = sec.getBoundingClientRect(), vh = innerHeight; if (r.bottom < -40 || r.top > vh + 40) return; set(clamp((vh * .45 - r.top) / Math.max(1, r.height - vh * .75), 0, 1)); });
+  }
+
   /* ---------- Nav: runter = weg, hoch = da ---------- */
   function nav() {
     const hdr = $('#hdr'); if (!hdr) return; let last = scrollY, acc = 0;
@@ -2921,7 +3027,7 @@ const FX = (() => {
 
   function init() {
     if (OFF) return; if (REDUCED) return; // reduzierte Bewegung: nur die CSS-Unterstreichungen bleiben
-    root.classList.add('fx'); manifesto(); hscroll(); splitText(); kinetic(); parallax(); transitions(); nav(); grain(); scroller(); cursor(); magnets(); cards();
+    root.classList.add('fx'); mirror(); manifesto(); hscroll(); splitText(); kinetic(); parallax(); transitions(); nav(); grain(); scroller(); cursor(); magnets(); cards();
     let lt = performance.now(); lastY = sy = scrollY;
     // Sparsam: gerechnet wird nur kurz nach einer Eingabe (Scrollen, Maus, Größe) – und der Lauftext, solange er sichtbar ist.
     // Ist das Reveal oder das Menü offen (body.lock), ruht die ganze Schicht.
